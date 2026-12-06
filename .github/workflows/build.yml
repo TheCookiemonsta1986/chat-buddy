@@ -1,0 +1,44 @@
+name: Build Windows exe
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build app folder
+        run: npx electron-builder --win --dir --publish never
+
+      - name: Patch exe details
+        run: node patch-exe.js
+
+      - name: Build portable exe
+        run: npx electron-builder --win portable --prepackaged dist/win-unpacked --publish never
+
+      - name: Upload exe
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChatBuddy-portable
+          path: dist/ChatBuddy-portable.exe
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/ChatBuddy-portable.exe
