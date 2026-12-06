@@ -1,0 +1,858 @@
+{
+ "ai": [
+  {
+   "id": "openai",
+   "name": "OpenAI (ChatGPT)",
+   "tier": "$",
+   "type": "openai",
+   "baseUrl": "https://api.openai.com/v1",
+   "envKey": "OPENAI_API_KEY",
+   "keyUrl": "https://platform.openai.com/api-keys",
+   "linkText": "Get an API key",
+   "note": "Pay as you go. GPT-6 Luna is the cheapest model.",
+   "models": [
+    {
+     "id": "gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "tier": "$"
+    },
+    {
+     "id": "gpt-6.1-terra",
+     "name": "GPT-6.1 Terra",
+     "tier": "$$"
+    },
+    {
+     "id": "gpt-6.1-sol",
+     "name": "GPT-6.1 Sol",
+     "tier": "$$"
+    },
+    {
+     "id": "gpt-6-astra",
+     "name": "GPT-6 Astra",
+     "tier": "$$$"
+    }
+   ]
+  },
+  {
+   "id": "anthropic",
+   "name": "Anthropic (Claude)",
+   "tier": "$",
+   "type": "anthropic",
+   "envKey": "ANTHROPIC_API_KEY",
+   "keyUrl": "https://platform.claude.com/settings/keys",
+   "linkText": "Get an API key",
+   "note": "Needs API credits, which are separate from a Claude.ai subscription.",
+   "models": [
+    {
+     "id": "claude-haiku-5-5",
+     "name": "Claude Haiku 5.5",
+     "tier": "$"
+    },
+    {
+     "id": "claude-sonnet-5-5",
+     "name": "Claude Sonnet 5.5",
+     "tier": "$$"
+    },
+    {
+     "id": "claude-opus-5-5",
+     "name": "Claude Opus 5.5",
+     "tier": "$$$"
+    }
+   ]
+  },
+  {
+   "id": "gemini",
+   "name": "Google Gemini",
+   "tier": "free",
+   "type": "openai",
+   "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+   "envKey": "GEMINI_API_KEY",
+   "keyUrl": "https://aistudio.google.com/apikey",
+   "linkText": "Get a free API key",
+   "note": "Free tier with rate limits. Google may use free-tier chats to improve its products.",
+   "models": [
+    {
+     "id": "gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "tier": "free"
+    },
+    {
+     "id": "gemini-3.5-flash",
+     "name": "Gemini 3.5 Flash",
+     "tier": "free"
+    },
+    {
+     "id": "gemini-3.7-flash",
+     "name": "Gemini 3.7 Flash",
+     "tier": "free"
+    }
+   ]
+  },
+  {
+   "id": "groq",
+   "name": "Groq",
+   "tier": "free",
+   "type": "openai",
+   "baseUrl": "https://api.groq.com/openai/v1",
+   "envKey": "GROQ_API_KEY",
+   "keyUrl": "https://console.groq.com/keys",
+   "linkText": "Get a free API key",
+   "note": "Free tier with rate limits, no card needed. Very fast.",
+   "models": [
+    {
+     "id": "openai/gpt-oss-20b",
+     "name": "GPT-OSS 20B",
+     "tier": "free"
+    },
+    {
+     "id": "openai/gpt-oss-120b",
+     "name": "GPT-OSS 120B",
+     "tier": "free"
+    },
+    {
+     "id": "llama-3.3-70b-versatile",
+     "name": "Llama 3.3 70B",
+     "tier": "free"
+    },
+    {
+     "id": "llama-3.1-8b-instant",
+     "name": "Llama 3.1 8B Instant",
+     "tier": "free"
+    }
+   ]
+  },
+  {
+   "id": "deepseek",
+   "name": "DeepSeek",
+   "tier": "$",
+   "type": "openai",
+   "baseUrl": "https://api.deepseek.com",
+   "envKey": "DEEPSEEK_API_KEY",
+   "keyUrl": "https://platform.deepseek.com/api_keys",
+   "linkText": "Get an API key",
+   "note": "Very cheap per reply. DeepSeek has been raising its prices.",
+   "models": [
+    {
+     "id": "deepseek-v4-flash",
+     "name": "DeepSeek V4 Flash",
+     "tier": "$"
+    },
+    {
+     "id": "deepseek-v4-pro",
+     "name": "DeepSeek V4 Pro",
+     "tier": "$$"
+    }
+   ]
+  },
+  {
+   "id": "openrouter",
+   "name": "OpenRouter",
+   "tier": "free",
+   "type": "openai",
+   "baseUrl": "https://openrouter.ai/api/v1",
+   "envKey": "OPENROUTER_API_KEY",
+   "keyUrl": "https://openrouter.ai/keys",
+   "linkText": "Get an API key",
+   "note": "Models ending in :free cost nothing but are rate limited. Choose Other to type any paid model name.",
+   "models": [
+    {
+     "id": "openai/gpt-oss-120b:free",
+     "name": "GPT-OSS 120B (free)",
+     "tier": "free"
+    },
+    {
+     "id": "meta-llama/llama-3.3-70b-instruct:free",
+     "name": "Llama 3.3 70B (free)",
+     "tier": "free"
+    }
+   ]
+  },
+  {
+   "id": "ollama",
+   "name": "Ollama (runs on your PC)",
+   "tier": "free",
+   "type": "openai",
+   "baseUrl": "http://localhost:11434/v1",
+   "needsKey": false,
+   "keyUrl": "https://ollama.com/download",
+   "linkText": "Download Ollama",
+   "note": "Runs on your PC with no key. Install Ollama and download a model first, for example: ollama pull llama3.2",
+   "models": [
+    {
+     "id": "llama3.2",
+     "name": "Llama 3.2",
+     "tier": "free"
+    },
+    {
+     "id": "llama3.1",
+     "name": "Llama 3.1",
+     "tier": "free"
+    },
+    {
+     "id": "qwen2.5",
+     "name": "Qwen 2.5",
+     "tier": "free"
+    },
+    {
+     "id": "mistral",
+     "name": "Mistral",
+     "tier": "free"
+    }
+   ]
+  },
+  {
+   "id": "lmstudio",
+   "name": "LM Studio (runs on your PC)",
+   "tier": "free",
+   "type": "openai",
+   "baseUrl": "http://localhost:1234/v1",
+   "needsKey": false,
+   "keyUrl": "https://lmstudio.ai",
+   "linkText": "Download LM Studio",
+   "note": "Load a model in LM Studio and start its local server, then type the model name it shows.",
+   "models": []
+  },
+  {
+   "id": "custom",
+   "name": "Custom (OpenAI-compatible)",
+   "tier": "",
+   "type": "openai",
+   "keyUrl": "",
+   "linkText": "",
+   "note": "Any service with an OpenAI-style API. Enter its base URL, key and model name.",
+   "models": []
+  }
+ ],
+ "tts": [
+  {
+   "id": "windows",
+   "name": "Windows voice (free)",
+   "tier": "free",
+   "keyUrl": "",
+   "linkText": "",
+   "note": "Built into Windows and plays on stream. Sounds robotic but costs nothing."
+  },
+  {
+   "id": "edge",
+   "name": "Microsoft Edge voices",
+   "tier": "free",
+   "kind": "edge",
+   "needsKey": false,
+   "keyUrl": "",
+   "linkText": "",
+   "note": "Free and natural, no key needed. It uses the same service as Edge's Read Aloud. It is unofficial, so it could stop working if Microsoft changes it.",
+   "defaultVoice": "en-US-AriaNeural",
+   "customVoice": true,
+   "models": [],
+   "voices": [
+    {
+     "id": "en-US-AriaNeural",
+     "name": "Aria (US, female)"
+    },
+    {
+     "id": "en-US-JennyNeural",
+     "name": "Jenny (US, female)"
+    },
+    {
+     "id": "en-US-MichelleNeural",
+     "name": "Michelle (US, female)"
+    },
+    {
+     "id": "en-US-AvaMultilingualNeural",
+     "name": "Ava (US, female)"
+    },
+    {
+     "id": "en-US-EmmaMultilingualNeural",
+     "name": "Emma (US, female)"
+    },
+    {
+     "id": "en-US-GuyNeural",
+     "name": "Guy (US, male)"
+    },
+    {
+     "id": "en-US-ChristopherNeural",
+     "name": "Christopher (US, male)"
+    },
+    {
+     "id": "en-US-EricNeural",
+     "name": "Eric (US, male)"
+    },
+    {
+     "id": "en-US-RogerNeural",
+     "name": "Roger (US, male)"
+    },
+    {
+     "id": "en-US-SteffanNeural",
+     "name": "Steffan (US, male)"
+    },
+    {
+     "id": "en-US-AndrewMultilingualNeural",
+     "name": "Andrew (US, male)"
+    },
+    {
+     "id": "en-US-BrianMultilingualNeural",
+     "name": "Brian (US, male)"
+    },
+    {
+     "id": "en-GB-SoniaNeural",
+     "name": "Sonia (UK, female)"
+    },
+    {
+     "id": "en-GB-LibbyNeural",
+     "name": "Libby (UK, female)"
+    },
+    {
+     "id": "en-GB-RyanNeural",
+     "name": "Ryan (UK, male)"
+    },
+    {
+     "id": "en-GB-ThomasNeural",
+     "name": "Thomas (UK, male)"
+    },
+    {
+     "id": "en-AU-NatashaNeural",
+     "name": "Natasha (Australia, female)"
+    },
+    {
+     "id": "en-AU-WilliamNeural",
+     "name": "William (Australia, male)"
+    },
+    {
+     "id": "en-IE-EmilyNeural",
+     "name": "Emily (Ireland, female)"
+    },
+    {
+     "id": "en-IN-NeerjaNeural",
+     "name": "Neerja (India, female)"
+    }
+   ]
+  },
+  {
+   "id": "streamelements",
+   "name": "StreamElements voices",
+   "tier": "free",
+   "kind": "streamelements",
+   "needsKey": false,
+   "keyUrl": "",
+   "linkText": "",
+   "note": "Free, no key. The Amazon Polly voices many streamers use, like Brian. Unofficial and rate limited, so it may stop working.",
+   "defaultVoice": "Brian",
+   "models": [],
+   "voices": [
+    {
+     "id": "Brian",
+     "name": "Brian"
+    },
+    {
+     "id": "Amy",
+     "name": "Amy"
+    },
+    {
+     "id": "Emma",
+     "name": "Emma"
+    },
+    {
+     "id": "Geraint",
+     "name": "Geraint"
+    },
+    {
+     "id": "Russell",
+     "name": "Russell"
+    },
+    {
+     "id": "Nicole",
+     "name": "Nicole"
+    },
+    {
+     "id": "Joanna",
+     "name": "Joanna"
+    },
+    {
+     "id": "Matthew",
+     "name": "Matthew"
+    },
+    {
+     "id": "Joey",
+     "name": "Joey"
+    },
+    {
+     "id": "Justin",
+     "name": "Justin"
+    },
+    {
+     "id": "Ivy",
+     "name": "Ivy"
+    },
+    {
+     "id": "Kendra",
+     "name": "Kendra"
+    },
+    {
+     "id": "Kimberly",
+     "name": "Kimberly"
+    },
+    {
+     "id": "Salli",
+     "name": "Salli"
+    }
+   ]
+  },
+  {
+   "id": "fish",
+   "name": "Fish Audio S3 Pro (via OpenRouter)",
+   "tier": "free",
+   "kind": "openai-speech",
+   "baseUrl": "https://openrouter.ai/api/v1",
+   "envKey": "OPENROUTER_API_KEY",
+   "keyUrl": "https://openrouter.ai/settings/keys",
+   "linkText": "Get an API key",
+   "note": "Free and rate limited, with very low delay. Needs a free OpenRouter key.",
+   "format": "mp3",
+   "defaultModel": "fish-audio/s3-pro:free",
+   "models": [
+    {
+     "id": "fish-audio/s3-pro:free",
+     "name": "Fish Audio S3 Pro",
+     "tier": "free"
+    },
+    {
+     "id": "fish-audio/s2.1-pro-free",
+     "name": "Fish Audio S2.1 Pro",
+     "tier": "free"
+    }
+   ],
+   "voices": []
+  },
+  {
+   "id": "groq",
+   "name": "Groq Orpheus voices",
+   "tier": "free",
+   "kind": "openai-speech",
+   "baseUrl": "https://api.groq.com/openai/v1",
+   "envKey": "GROQ_API_KEY",
+   "keyUrl": "https://console.groq.com/keys",
+   "linkText": "Get a free API key",
+   "note": "Free tier with rate limits. Fast and expressive. You may need to accept the model's terms once in the Groq console.",
+   "format": "wav",
+   "maxChars": 190,
+   "defaultModel": "canopylabs/orpheus-v1-english",
+   "models": [
+    {
+     "id": "canopylabs/orpheus-v1-english",
+     "name": "Orpheus English",
+     "tier": "free"
+    }
+   ],
+   "defaultVoice": "autumn",
+   "voices": [
+    {
+     "id": "autumn",
+     "name": "autumn"
+    },
+    {
+     "id": "diana",
+     "name": "diana"
+    },
+    {
+     "id": "hannah",
+     "name": "hannah"
+    },
+    {
+     "id": "austin",
+     "name": "austin"
+    },
+    {
+     "id": "daniel",
+     "name": "daniel"
+    },
+    {
+     "id": "troy",
+     "name": "troy"
+    }
+   ]
+  },
+  {
+   "id": "gemini",
+   "name": "Google Gemini voices",
+   "tier": "free",
+   "kind": "gemini",
+   "envKey": "GEMINI_API_KEY",
+   "keyUrl": "https://aistudio.google.com/apikey",
+   "linkText": "Get a free API key",
+   "note": "Free tier with limits. Google may use free-tier text to improve its products.",
+   "defaultModel": "gemini-3.8-flash-lite-tts",
+   "models": [
+    {
+     "id": "gemini-3.8-flash-lite-tts",
+     "name": "Gemini 3.8 Flash-Lite TTS",
+     "tier": "free"
+    },
+    {
+     "id": "gemini-3.8-flash-tts",
+     "name": "Gemini 3.8 Flash TTS",
+     "tier": "$"
+    }
+   ],
+   "defaultVoice": "Kore",
+   "voices": [
+    {
+     "id": "Zephyr",
+     "name": "Zephyr (bright)"
+    },
+    {
+     "id": "Puck",
+     "name": "Puck (upbeat)"
+    },
+    {
+     "id": "Charon",
+     "name": "Charon (informative)"
+    },
+    {
+     "id": "Kore",
+     "name": "Kore (firm)"
+    },
+    {
+     "id": "Fenrir",
+     "name": "Fenrir (excitable)"
+    },
+    {
+     "id": "Leda",
+     "name": "Leda (youthful)"
+    },
+    {
+     "id": "Orus",
+     "name": "Orus (firm)"
+    },
+    {
+     "id": "Aoede",
+     "name": "Aoede (breezy)"
+    },
+    {
+     "id": "Callirrhoe",
+     "name": "Callirrhoe (easy-going)"
+    },
+    {
+     "id": "Autonoe",
+     "name": "Autonoe (bright)"
+    },
+    {
+     "id": "Enceladus",
+     "name": "Enceladus (breathy)"
+    },
+    {
+     "id": "Iapetus",
+     "name": "Iapetus (clear)"
+    },
+    {
+     "id": "Umbriel",
+     "name": "Umbriel (easy-going)"
+    },
+    {
+     "id": "Algieba",
+     "name": "Algieba (smooth)"
+    },
+    {
+     "id": "Despina",
+     "name": "Despina (smooth)"
+    },
+    {
+     "id": "Erinome",
+     "name": "Erinome (clear)"
+    },
+    {
+     "id": "Algenib",
+     "name": "Algenib (gravelly)"
+    },
+    {
+     "id": "Rasalgethi",
+     "name": "Rasalgethi (informative)"
+    },
+    {
+     "id": "Laomedeia",
+     "name": "Laomedeia (upbeat)"
+    },
+    {
+     "id": "Achernar",
+     "name": "Achernar (soft)"
+    },
+    {
+     "id": "Alnilam",
+     "name": "Alnilam (firm)"
+    },
+    {
+     "id": "Schedar",
+     "name": "Schedar (even)"
+    },
+    {
+     "id": "Gacrux",
+     "name": "Gacrux (mature)"
+    },
+    {
+     "id": "Pulcherrima",
+     "name": "Pulcherrima (forward)"
+    },
+    {
+     "id": "Achird",
+     "name": "Achird (friendly)"
+    },
+    {
+     "id": "Zubenelgenubi",
+     "name": "Zubenelgenubi (casual)"
+    },
+    {
+     "id": "Vindemiatrix",
+     "name": "Vindemiatrix (gentle)"
+    },
+    {
+     "id": "Sadachbia",
+     "name": "Sadachbia (lively)"
+    },
+    {
+     "id": "Sadaltager",
+     "name": "Sadaltager (knowledgeable)"
+    },
+    {
+     "id": "Sulafat",
+     "name": "Sulafat (warm)"
+    }
+   ]
+  },
+  {
+   "id": "unreal",
+   "name": "Unreal Speech",
+   "tier": "free",
+   "kind": "unreal",
+   "baseUrl": "https://api.v7.unrealspeech.com",
+   "showBase": true,
+   "keyUrl": "https://unrealspeech.com/",
+   "linkText": "Get an API key",
+   "note": "250,000 characters free, then paid. The free plan allows one request per second.",
+   "defaultVoice": "Scarlett",
+   "customVoice": true,
+   "models": [],
+   "voices": [
+    {
+     "id": "Scarlett",
+     "name": "Scarlett"
+    },
+    {
+     "id": "Dan",
+     "name": "Dan"
+    },
+    {
+     "id": "Liv",
+     "name": "Liv"
+    },
+    {
+     "id": "Will",
+     "name": "Will"
+    },
+    {
+     "id": "Amy",
+     "name": "Amy"
+    }
+   ]
+  },
+  {
+   "id": "azure",
+   "name": "Microsoft Azure Speech",
+   "tier": "free",
+   "kind": "azure",
+   "envKey": "AZURE_SPEECH_KEY",
+   "hasRegion": true,
+   "keyUrl": "https://portal.azure.com/#create/Microsoft.CognitiveServicesSpeechServices",
+   "linkText": "Create a Speech resource",
+   "note": "Free plan: 500,000 characters a month, then paid. Needs a Microsoft Azure account. Enter your resource's region, for example eastus.",
+   "defaultVoice": "en-US-AvaMultilingualNeural",
+   "customVoice": true,
+   "models": [],
+   "voices": [
+    {
+     "id": "en-US-AvaMultilingualNeural",
+     "name": "Ava (US, female)"
+    },
+    {
+     "id": "en-US-EmmaMultilingualNeural",
+     "name": "Emma (US, female)"
+    },
+    {
+     "id": "en-US-JennyNeural",
+     "name": "Jenny (US, female)"
+    },
+    {
+     "id": "en-US-AriaNeural",
+     "name": "Aria (US, female)"
+    },
+    {
+     "id": "en-US-AndrewMultilingualNeural",
+     "name": "Andrew (US, male)"
+    },
+    {
+     "id": "en-US-BrianMultilingualNeural",
+     "name": "Brian (US, male)"
+    },
+    {
+     "id": "en-US-GuyNeural",
+     "name": "Guy (US, male)"
+    },
+    {
+     "id": "en-GB-SoniaNeural",
+     "name": "Sonia (UK, female)"
+    },
+    {
+     "id": "en-GB-RyanNeural",
+     "name": "Ryan (UK, male)"
+    },
+    {
+     "id": "en-AU-NatashaNeural",
+     "name": "Natasha (Australia, female)"
+    }
+   ]
+  },
+  {
+   "id": "kokoro",
+   "name": "Kokoro (runs on your PC)",
+   "tier": "free",
+   "kind": "openai-speech",
+   "baseUrl": "http://localhost:8880/v1",
+   "showBase": true,
+   "needsKey": false,
+   "keyUrl": "https://github.com/remsky/Kokoro-FastAPI",
+   "linkText": "Get Kokoro-FastAPI",
+   "note": "Good free voices that run on your PC with no key. Needs the free Kokoro-FastAPI server running, usually in Docker.",
+   "format": "mp3",
+   "defaultModel": "kokoro",
+   "models": [],
+   "defaultVoice": "af_heart",
+   "customVoice": true,
+   "voices": [
+    {
+     "id": "af_heart",
+     "name": "af_heart"
+    },
+    {
+     "id": "af_bella",
+     "name": "af_bella"
+    },
+    {
+     "id": "af_nicole",
+     "name": "af_nicole"
+    },
+    {
+     "id": "af_sarah",
+     "name": "af_sarah"
+    },
+    {
+     "id": "af_sky",
+     "name": "af_sky"
+    },
+    {
+     "id": "af_nova",
+     "name": "af_nova"
+    },
+    {
+     "id": "af_jessica",
+     "name": "af_jessica"
+    },
+    {
+     "id": "af_alloy",
+     "name": "af_alloy"
+    },
+    {
+     "id": "am_adam",
+     "name": "am_adam"
+    },
+    {
+     "id": "am_michael",
+     "name": "am_michael"
+    },
+    {
+     "id": "am_eric",
+     "name": "am_eric"
+    },
+    {
+     "id": "am_liam",
+     "name": "am_liam"
+    },
+    {
+     "id": "bf_emma",
+     "name": "bf_emma"
+    },
+    {
+     "id": "bf_isabella",
+     "name": "bf_isabella"
+    },
+    {
+     "id": "bf_alice",
+     "name": "bf_alice"
+    },
+    {
+     "id": "bf_lily",
+     "name": "bf_lily"
+    },
+    {
+     "id": "bm_george",
+     "name": "bm_george"
+    },
+    {
+     "id": "bm_lewis",
+     "name": "bm_lewis"
+    },
+    {
+     "id": "bm_daniel",
+     "name": "bm_daniel"
+    },
+    {
+     "id": "bm_fable",
+     "name": "bm_fable"
+    }
+   ]
+  },
+  {
+   "id": "google",
+   "name": "Google Cloud Text-to-Speech",
+   "tier": "$",
+   "keyUrl": "https://console.cloud.google.com/apis/credentials",
+   "linkText": "Get an API key",
+   "note": "Cheap, with a monthly free allowance. Enable the Text-to-Speech API in your Google Cloud project first."
+  },
+  {
+   "id": "openai",
+   "name": "OpenAI voices",
+   "tier": "$$",
+   "keyUrl": "https://platform.openai.com/api-keys",
+   "linkText": "Get an API key",
+   "note": "Natural voices. Can reuse your OpenAI key."
+  },
+  {
+   "id": "elevenlabs",
+   "name": "ElevenLabs",
+   "tier": "$$$",
+   "keyUrl": "https://elevenlabs.io/app/settings/api-keys",
+   "linkText": "Get an API key",
+   "note": "Most natural voices. The free plan has a small monthly character allowance, then it costs money."
+  },
+  {
+   "id": "customtts",
+   "name": "Custom (OpenAI-compatible voice)",
+   "tier": "",
+   "kind": "openai-speech",
+   "custom": true,
+   "needsKey": true,
+   "keyUrl": "",
+   "linkText": "",
+   "format": "mp3",
+   "models": [],
+   "voices": [],
+   "note": "Any service with an OpenAI-style /audio/speech endpoint. Enter its base URL, key, model and voice."
+  },
+  {
+   "id": "none",
+   "name": "Off (text only)",
+   "tier": "",
+   "keyUrl": "",
+   "linkText": "",
+   "note": "Replies only show as text on the overlay."
+  }
+ ]
+}

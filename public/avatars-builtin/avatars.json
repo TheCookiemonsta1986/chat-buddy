@@ -1,0 +1,57 @@
+[
+ {
+  "id": "arty",
+  "name": "Arty",
+  "file": "/avatars-builtin/arty.png",
+  "mouth": {
+   "x": 45.9,
+   "y": 17.8,
+   "w": 7.5,
+   "r": 0.5
+  }
+ },
+ {
+  "id": "cookie",
+  "name": "Cookie",
+  "file": "/avatars-builtin/cookie.png",
+  "mouth": {
+   "x": 46.5,
+   "y": 23.2,
+   "w": 24,
+   "r": 0.4
+  }
+ },
+ {
+  "id": "dragon",
+  "name": "Dragon",
+  "file": "/avatars-builtin/dragon.png",
+  "mouth": {
+   "x": 44.5,
+   "y": 17.4,
+   "w": 9,
+   "r": 0.5
+  }
+ },
+ {
+  "id": "icy",
+  "name": "Icy",
+  "file": "/avatars-builtin/icy.png",
+  "mouth": {
+   "x": 62.8,
+   "y": 14.1,
+   "w": 5,
+   "r": 0.5
+  }
+ },
+ {
+  "id": "winter",
+  "name": "Winter",
+  "file": "/avatars-builtin/winter.png",
+  "mouth": {
+   "x": 53.7,
+   "y": 19.7,
+   "w": 6,
+   "r": 0.5
+  }
+ }
+]

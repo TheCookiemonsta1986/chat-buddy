@@ -1,0 +1,373 @@
+{
+  "setupDone": false,
+  "port": 2911,
+  "personality": "hype",
+  "chatSource": "twitch",
+  "twitch": {
+    "channel": "your_channel_name",
+    "username": "",
+    "oauth": "",
+    "postReplies": false,
+    "refresh": ""
+  },
+  "streamerbot": {
+    "host": "127.0.0.1",
+    "port": 8080,
+    "endpoint": "/"
+  },
+  "trigger": {
+    "name": "Buddy",
+    "prefix": "!ask",
+    "respondToMentions": true,
+    "cooldownSeconds": 8
+  },
+  "ignoreUsers": [
+    "nightbot",
+    "streamelements",
+    "streamlabs"
+  ],
+  "ai": {
+    "provider": "openai",
+    "historyLength": 10,
+    "maxWords": 40,
+    "providers": {},
+    "fallback": ""
+  },
+  "tts": {
+    "provider": "windows",
+    "elevenlabs": {
+      "apiKey": "",
+      "defaultVoiceId": "21m00Tcm4TlvDq8ikWAM",
+      "model": "eleven_turbo_v2_5"
+    },
+    "google": {
+      "apiKey": "",
+      "languageCode": "en-GB",
+      "defaultVoice": "en-GB-Neural2-B"
+    },
+    "openai": {
+      "apiKey": "",
+      "model": "gpt-4o-mini-tts",
+      "defaultVoice": "alloy"
+    },
+    "windows": {
+      "defaultVoice": ""
+    },
+    "providers": {},
+    "fallback": ""
+  },
+  "overlay": {
+    "hideWhenIdle": false,
+    "hideDelaySeconds": 3,
+    "avatarSize": 360,
+    "idleMotion": true
+  },
+  "volume": {
+    "overlay": 100,
+    "discord": 100
+  },
+  "randomReplies": {
+    "enabled": false,
+    "chancePercent": 5,
+    "minSeconds": 120
+  },
+  "channelPoints": {
+    "enabled": false,
+    "revertMinutes": 0,
+    "pointsToken": "",
+    "rewards": [],
+    "autoFulfill": true,
+    "refundOnFail": true,
+    "pointsRefresh": ""
+  },
+  "listen": {
+    "sttProvider": "groq",
+    "sttKey": "",
+    "sensitivity": 5,
+    "myName": "Streamer",
+    "mic": {
+      "enabled": false,
+      "deviceId": "",
+      "mode": "name",
+      "chancePercent": 15,
+      "minSeconds": 45
+    },
+    "discord": {
+      "enabled": false,
+      "deviceId": "",
+      "mode": "name",
+      "chancePercent": 15,
+      "minSeconds": 45,
+      "outputDeviceId": "",
+      "alsoOverlay": true
+    }
+  },
+  "access": {
+    "level": "everyone",
+    "allow": [],
+    "block": []
+  },
+  "quiet": {
+    "afterReplyMinutes": 0,
+    "manualMinutes": 10
+  },
+  "events": {
+    "bits": {
+      "enabled": false,
+      "min": 100,
+      "bypassQuiet": true,
+      "prompt": "{user} just cheered {amount} bits{message_part}. React and say thank you."
+    },
+    "sub": {
+      "enabled": false,
+      "bypassQuiet": true,
+      "prompt": "{user} just subscribed ({tier}){message_part}. Welcome them and say thank you."
+    },
+    "resub": {
+      "enabled": false,
+      "bypassQuiet": true,
+      "prompt": "{user} just resubscribed for {months} months ({tier}){message_part}. Say thank you."
+    },
+    "gift": {
+      "enabled": false,
+      "min": 1,
+      "bypassQuiet": true,
+      "prompt": "{user} just gifted {amount} sub(s) to the community. Say a big thank you."
+    },
+    "raid": {
+      "enabled": false,
+      "min": 1,
+      "bypassQuiet": true,
+      "prompt": "{user} is raiding the channel with {amount} viewers. Give the raiders a warm welcome."
+    },
+    "follow": {
+      "enabled": false,
+      "bypassQuiet": false,
+      "prompt": "{user} just followed the channel. Welcome them."
+    },
+    "newchatter": {
+      "enabled": false,
+      "bypassQuiet": false,
+      "prompt": "{user} is chatting for the very first time{message_part}. Welcome them."
+    },
+    "live": {
+      "enabled": false,
+      "bypassQuiet": true,
+      "prompt": "{user} just went live. Say a short hello to chat and hype up the stream."
+    },
+    "hypebegin": {
+      "enabled": false,
+      "bypassQuiet": true,
+      "prompt": "A hype train just started in chat. Hype everyone up."
+    },
+    "hypeend": {
+      "enabled": false,
+      "bypassQuiet": true,
+      "prompt": "The hype train just ended at level {amount}. Thank everyone who joined in."
+    },
+    "pollend": {
+      "enabled": false,
+      "bypassQuiet": false,
+      "prompt": "The poll \"{message}\" just ended. The winner was {recipient}. React to the result."
+    },
+    "predictionend": {
+      "enabled": false,
+      "bypassQuiet": false,
+      "prompt": "The prediction \"{message}\" just ended. The winning outcome was {recipient}. React to the result."
+    },
+    "startup": {
+      "enabled": false,
+      "bypassQuiet": true,
+      "prompt": "The stream session has just started. Say a short hello to chat."
+    }
+  },
+  "popup": {
+    "enabled": true,
+    "text": "{user} redeemed {reward}",
+    "showInput": true,
+    "durationSeconds": 3,
+    "animation": "pop",
+    "bg": "#ffffff",
+    "textColor": "#1b1b24",
+    "accent": "",
+    "icon": "🎉",
+    "sound": "",
+    "volume": 80
+  },
+  "safety": {
+    "guard": true,
+    "blockedWords": [],
+    "filterIncoming": true,
+    "onBlockedReply": "skip",
+    "maxChatLength": 300
+  },
+  "limits": {
+    "dailyReplies": 0,
+    "dailyBudget": 0,
+    "aiCostPer1MTokens": 0,
+    "voiceCostPer1MChars": 0
+  },
+  "memory": {
+    "enabled": false,
+    "learn": false
+  },
+  "commands": [],
+  "stream": {
+    "now": "",
+    "autoGame": true
+  },
+  "obs": {
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 4455,
+    "password": "",
+    "scenes": {}
+  },
+  "app": {
+    "closeToTray": false,
+    "startWithWindows": false,
+    "startMinimized": false,
+    "updateUrl": "",
+    "theme": "dark"
+  },
+  "panic": {
+    "hotkey": "CommandOrControl+Shift+F9"
+  },
+  "portSet": true,
+  "buttons": [
+    {
+      "label": "Greet chat",
+      "icon": "👋",
+      "mode": "ai",
+      "text": "Greet chat warmly and tell them we are live playing {game}. The stream title is: {title}.",
+      "postInChat": true,
+      "pool": "recent",
+      "minutes": 30,
+      "keyword": "!enter",
+      "wheel": ""
+    },
+    {
+      "label": "Stream title",
+      "icon": "📺",
+      "mode": "say",
+      "text": "Today's stream: {title}. We are playing {game}.",
+      "postInChat": true,
+      "pool": "recent",
+      "minutes": 30,
+      "keyword": "!enter",
+      "wheel": ""
+    },
+    {
+      "label": "Pick a winner",
+      "icon": "🎁",
+      "mode": "ai",
+      "text": "Announce that {random_viewer} has won the giveaway. Congratulate them and ask them to message the streamer.",
+      "postInChat": true,
+      "pool": "recent",
+      "minutes": 30,
+      "keyword": "!enter",
+      "wheel": ""
+    },
+    {
+      "label": "Hype chat",
+      "icon": "🔥",
+      "mode": "ai",
+      "text": "Hype up the {chatters} people chatting right now while we play {game}. Shout out {top_chatter} for being the most active.",
+      "postInChat": false,
+      "pool": "recent",
+      "minutes": 30,
+      "keyword": "!enter",
+      "wheel": ""
+    },
+    {
+      "label": "Stream stats",
+      "icon": "📊",
+      "mode": "say",
+      "text": "We have been live for {uptime} with {viewers} watching. It is {time} on {day}.",
+      "postInChat": false,
+      "pool": "recent",
+      "minutes": 30,
+      "keyword": "!enter",
+      "wheel": ""
+    }
+  ],
+  "audio": {
+    "output": "obs",
+    "deviceId": "",
+    "save": {
+      "enabled": false,
+      "dir": ""
+    }
+  },
+  "wheels": [
+    {
+      "id": "w1",
+      "name": "Fun test wheel",
+      "icon": "🎡",
+      "showWheel": true,
+      "personality": "",
+      "mode": "ai",
+      "postInChat": false,
+      "announce": true,
+      "text": "React to it in character in one or two short sentences.",
+      "command": "!spin",
+      "access": "mods",
+      "cooldown": 60,
+      "spinSeconds": 6,
+      "holdSeconds": 4,
+      "segments": [
+        {
+          "label": "Tell a terrible joke",
+          "weight": 20,
+          "color": "#f5a524",
+          "text": ""
+        },
+        {
+          "label": "Do a silly dance",
+          "weight": 15,
+          "color": "#ef6c9a",
+          "text": ""
+        },
+        {
+          "label": "Talk like a pirate for 5 minutes",
+          "weight": 15,
+          "color": "#4da3ff",
+          "text": ""
+        },
+        {
+          "label": "Compliment someone in chat",
+          "weight": 20,
+          "color": "#3ddc97",
+          "text": ""
+        },
+        {
+          "label": "Drink some water",
+          "weight": 15,
+          "color": "#22c3c3",
+          "text": ""
+        },
+        {
+          "label": "Jackpot! Everyone gets a high five",
+          "weight": 5,
+          "color": "#8b5cf6",
+          "text": ""
+        },
+        {
+          "label": "Free pass, nothing happens",
+          "weight": 10,
+          "color": "#9aa0b4",
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "wheelLayout": {
+    "x": 30,
+    "y": 10,
+    "w": 40
+  },
+  "history": {
+    "enabled": true,
+    "max": 5000
+  }
+}

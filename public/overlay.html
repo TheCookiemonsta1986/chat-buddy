@@ -1,0 +1,277 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Chat Buddy overlay</title>
+<style>
+  html,body{margin:0;background:transparent;overflow:hidden;font-family:"Trebuchet MS",system-ui,sans-serif}
+  body.scene-hidden #wrap,body.scene-hidden #popup,body.scene-hidden #wheel{display:none}
+  #wrap{position:fixed;inset:0;pointer-events:none;transition:opacity .4s,transform .4s}
+  #wrap.hidden{opacity:0;transform:translateY(3vh)}
+  #avatar{position:absolute;left:calc(var(--ax,1.3)*1vw);top:calc(var(--ay,64.5)*1vh);height:calc(var(--ah,33.3)*1vh);transition:transform .15s}
+  #avatar svg{display:block;width:100%;height:100%}
+  .aw{position:relative;display:inline-block;height:100%}
+  .aw img{display:block;height:100%;width:auto}
+  .aw img.ex{position:absolute;left:0;top:0;opacity:0}
+  .aw img.ex.on{opacity:1}
+  .aw img.base.off{opacity:0}
+  .mouth{position:absolute;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scaleY(.02);opacity:0;border:2px solid #1b0a10;border-radius:50% 50% 55% 55%/38% 38% 62% 62%;overflow:hidden;background:radial-gradient(ellipse 60% 45% at 50% 100%,#e0707f 0 70%,transparent 72%),#3b0f1c}
+  body.idle-motion #avatar:not(.talking){animation:breathe 4.6s ease-in-out infinite;transform-origin:50% 100%}
+  @keyframes breathe{50%{transform:scale(1.012,1.018)}}
+  #avatar.talking{animation:bob .3s infinite alternate}
+  #avatar.talking.m-happy{animation:bobh .22s infinite alternate}
+  #avatar.talking.m-sad{animation:bobs .6s infinite alternate}
+  #avatar.talking.m-angry{animation:shake .09s infinite alternate}
+  #avatar.m-surprised{animation:startle .45s}
+  @keyframes bob{to{transform:translateY(-.8vh) rotate(-1.5deg)}}
+  @keyframes bobh{to{transform:translateY(-1.6vh) rotate(1.5deg)}}
+  @keyframes bobs{to{transform:translateY(.7vh) rotate(-1deg)}}
+  @keyframes shake{to{transform:translateX(.4vw)}}
+  @keyframes startle{30%{transform:scale(1.08) translateY(-1vh)}100%{transform:none}}
+  #bubble{position:absolute;left:calc(var(--bx,13)*1vw);top:calc(var(--by,66)*1vh);width:calc(var(--bw,26)*1vw);box-sizing:border-box;font-size:calc(var(--bfs,2.7)*1vh);
+    background:#fff;color:#1b1b24;border-radius:.9em .9em .9em .2em;padding:.65em .85em;line-height:1.35;box-shadow:0 .18em 0 var(--c,#888);opacity:0;transform:scale(.96);transition:.2s;overflow-wrap:anywhere}
+  #bubble.show{opacity:1;transform:none}
+  #who{font-size:.64em;color:#666;margin-bottom:.2em}
+  /* channel point pop-up */
+  #popup{position:fixed;left:calc(var(--px,30)*1vw);top:calc(var(--py,5)*1vh);width:calc(var(--pw,40)*1vw);box-sizing:border-box;font-size:calc(var(--pfs,3)*1vh);pointer-events:none;
+    background:var(--pbg,#fff);color:var(--ptx,#1b1b24);border-radius:.8em;padding:.6em .9em;display:flex;gap:.7em;align-items:center;opacity:0;box-shadow:0 .2em 0 var(--pac,#ff5c8a),0 .6em 1.4em #0006;border-left:.3em solid var(--pac,#ff5c8a);line-height:1.25;overflow-wrap:anywhere}
+  #popup .pi{font-size:1.7em;line-height:1}
+  #popup .pt{font-weight:bold}
+  #popup .pm{font-size:.8em;opacity:.8;margin-top:.15em}
+  #wheel{position:fixed;left:calc(var(--wx,30)*1vw);top:calc(var(--wy,10)*1vh);width:calc(var(--ws,40)*1vw);opacity:0;pointer-events:none;text-align:center;font-family:'Segoe UI',system-ui,sans-serif;transition:opacity .35s}
+  #wheel.show{opacity:1}
+  #wheel .wbox{position:relative;width:100%;aspect-ratio:1;filter:drop-shadow(0 .6vh 1.2vh #0007)}
+  #wheel canvas{width:100%;height:100%;display:block}
+  #wheel .wptr{position:absolute;left:50%;top:-1.5%;width:7%;height:9%;transform:translateX(-50%);background:#fff;clip-path:polygon(0 0,100% 0,50% 100%);z-index:2;filter:drop-shadow(0 0 3px #000)}
+  #wheel .wname{margin-top:1vh;font-size:calc(var(--ws,40)*.05vw);font-weight:700;color:#fff;text-shadow:0 2px 6px #000}
+  #wheel .wres{margin-top:.8vh;display:inline-block;max-width:100%;font-size:calc(var(--ws,40)*.065vw);font-weight:800;color:#1b1b24;background:#fff;border-radius:1.2vh;padding:.6vh 1.6vh;opacity:0;transform:scale(.7);transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+  #wheel .wres.on{opacity:1;transform:none}
+  #popup.show{opacity:1}
+  #popup.anim-pop.show{animation:ppop .45s cubic-bezier(.2,1.5,.4,1)}
+  #popup.anim-slide.show{animation:pslide .45s ease-out}
+  #popup.anim-bounce.show{animation:pbounce .7s}
+  #popup.anim-fade.show{animation:pfade .5s}
+  #popup.leave{opacity:0;transition:opacity .35s,transform .35s;transform:translateY(-1.5vh)}
+  @keyframes ppop{from{transform:scale(.4);opacity:0}}
+  @keyframes pslide{from{transform:translateX(-30vw);opacity:0}}
+  @keyframes pbounce{0%{transform:translateY(-12vh);opacity:0}55%{transform:translateY(1.4vh);opacity:1}75%{transform:translateY(-.8vh)}100%{transform:none}}
+  @keyframes pfade{from{opacity:0}}
+  @media (prefers-reduced-motion:reduce){#avatar,#avatar.talking,#popup.show{animation:none!important}}
+</style></head>
+<body class="idle-motion">
+<div id="wrap">
+  <div id="avatar"></div>
+  <div id="bubble"><div id="who"></div><div id="msg"></div></div>
+</div>
+<div id="wheel"><div class="wbox"><div class="wptr"></div><canvas id="wcv" width="800" height="800"></canvas></div><div class="wname" id="wName"></div><div class="wres" id="wRes"></div></div>
+<div id="popup"><div class="pi" id="pIcon"></div><div><div class="pt" id="pTitle"></div><div class="pm" id="pMsg"></div></div></div>
+<script>
+let st=null,queue=[],playing=false,cur=null,ctx=null,wsRef=null,mouthTimer=null,lipRaf=0,blinkTimer=null,moodNow='neutral',sig='',popAudio=null;
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const send=o=>{if(wsRef&&wsRef.readyState===1)wsRef.send(JSON.stringify(o))};
+function ac(){
+  if(!ctx){try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch{}}
+  if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
+  return ctx;
+}
+function face(color,mood){
+  const eye={surprised:[15,21],happy:[13,12]}[mood]||[13,16];
+  const brows={sad:'<path d="M55 64 L82 72 M145 64 L118 72" stroke="#1b1b24" stroke-width="5" stroke-linecap="round"/>',
+    angry:'<path d="M55 72 L82 64 M145 72 L118 64" stroke="#1b1b24" stroke-width="5" stroke-linecap="round"/>',
+    surprised:'<path d="M56 62 Q69 52 82 62 M118 62 Q131 52 144 62" fill="none" stroke="#1b1b24" stroke-width="5" stroke-linecap="round"/>'}[mood]||'';
+  const blush=mood==='happy'?'<ellipse cx="54" cy="116" rx="12" ry="7" fill="#ff7a9a" opacity=".55"/><ellipse cx="146" cy="116" rx="12" ry="7" fill="#ff7a9a" opacity=".55"/>':'';
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="104" r="84" fill="${color}"/>
+    <circle cx="100" cy="104" r="84" fill="none" stroke="#0003" stroke-width="6"/>${blush}${brows}
+    <ellipse class="eye" data-ry="${eye[1]}" cx="70" cy="88" rx="${eye[0]}" ry="${eye[1]}" fill="#fff"/><ellipse class="eye" data-ry="${eye[1]}" cx="130" cy="88" rx="${eye[0]}" ry="${eye[1]}" fill="#fff"/>
+    <circle cx="73" cy="90" r="7" fill="#1b1b24"/><circle cx="127" cy="90" r="7" fill="#1b1b24"/>
+    <ellipse id="mouth" cx="100" cy="138" rx="${mood==='happy'?26:22}" ry="${mood==='sad'?2:3}" fill="#1b1b24"/></svg>`;
+}
+const DEFLAY={avatar:{x:1.3,y:64.5,h:33.3},bubble:{x:13,y:66,w:26,fs:2.7},popup:{x:30,y:5,w:40,fs:3}};
+function applyLayout(p){
+  const l=p.layout||{},a=Object.assign({},DEFLAY.avatar,l.avatar),b=Object.assign({},DEFLAY.bubble,l.bubble),q=Object.assign({},DEFLAY.popup,l.popup),s=document.documentElement.style;
+  s.setProperty('--ax',a.x);s.setProperty('--ay',a.y);s.setProperty('--ah',a.h);
+  s.setProperty('--bx',b.x);s.setProperty('--by',b.y);s.setProperty('--bw',b.w);s.setProperty('--bfs',b.fs);
+  s.setProperty('--px',q.x);s.setProperty('--py',q.y);s.setProperty('--pw',q.w);s.setProperty('--pfs',q.fs);
+  const P=st.popup||{};s.setProperty('--pbg',P.bg||'#fff');s.setProperty('--ptx',P.textColor||'#1b1b24');s.setProperty('--pac',P.accent||p.color);
+  document.body.classList.toggle('idle-motion',(st.overlay||{}).idleMotion!==false);
+}
+function renderAvatar(talking,force){
+  const p=st.personalities[st.personality],a=p.avatar||{},av=$('avatar');
+  document.documentElement.style.setProperty('--c',p.color);applyLayout(p);
+  const s=JSON.stringify([a,p.color,talking,moodNow]);if(!force&&s===sig)return;sig=s;
+  const img=talking&&a.talking?a.talking:a.idle;
+  if(!img){av.style.aspectRatio='1/1';av.innerHTML=face(p.color,moodNow);return}
+  av.style.aspectRatio='auto';
+  const m=a.mouth,ex=a.expressions||{};
+  av.innerHTML=`<div class="aw"><img class="base" src="${img}">${Object.keys(ex).filter(k=>ex[k]).map(k=>`<img class="ex" data-k="${k}" src="${ex[k]}">`).join('')}${m?`<div class="mouth" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;aspect-ratio:1/${m.r||.5};--rot:${m.rot||0}deg"></div>`:''}</div>`;
+  applyMoodLayers();
+}
+function applyMoodLayers(){
+  const av=$('avatar'),base=av.querySelector('img.base');if(!base)return;
+  const layer=av.querySelector(`img.ex[data-k="${moodNow}"]`);
+  av.querySelectorAll('img.ex').forEach(i=>i.classList.toggle('on',i===layer&&moodNow!=='blink'));
+  base.classList.toggle('off',!!layer);
+}
+function setMood(m){
+  moodNow=m||'neutral';const av=$('avatar');
+  av.className=av.className.replace(/\bm-\w+/g,'').trim();
+  if(moodNow!=='neutral')av.classList.add('m-'+moodNow);
+  const p=st.personalities[st.personality];
+  if(!(p.avatar&&p.avatar.idle))renderAvatar(av.classList.contains('talking'),true);else applyMoodLayers();
+}
+// blinking
+function blink(on){
+  const av=$('avatar');
+  av.querySelectorAll('.eye').forEach(e=>e.setAttribute('ry',on?1.5:e.dataset.ry));
+  const l=av.querySelector('img.ex[data-k="blink"]'),base=av.querySelector('img.base');
+  if(l&&base&&moodNow==='neutral'){l.classList.toggle('on',on);base.classList.toggle('off',on)}
+}
+function scheduleBlink(){
+  clearTimeout(blinkTimer);
+  blinkTimer=setTimeout(async()=>{if(st){blink(true);await sleep(140);blink(false)}scheduleBlink()},2400+Math.random()*3800);
+}
+// mouth movement: follows the real loudness of the voice, or moves randomly when there is no audio to read
+function mouthEl(){return document.querySelector('#avatar .mouth')}
+function drawMouth(k){
+  const m=mouthEl();
+  if(m){m.style.opacity=k>.06?1:0;m.style.transform=`translate(-50%,-50%) rotate(var(--rot,0deg)) scaleY(${Math.max(.02,k)})`}
+  else{const sm=$('mouth');if(sm)sm.setAttribute('ry',3+k*22)}
+}
+function stopMouth(){clearInterval(mouthTimer);cancelAnimationFrame(lipRaf);drawMouth(0)}
+function randomMouth(){clearInterval(mouthTimer);mouthTimer=setInterval(()=>drawMouth(Math.random()<.2?0:.35+Math.random()*.65),110)}
+function lipSync(an){
+  const buf=new Uint8Array(an.fftSize);let sm=0;
+  const tick=()=>{an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}
+    const rms=Math.sqrt(s/buf.length),k=Math.min(1,Math.max(0,(rms-.015)*6.5));sm=sm*.45+k*.55;drawMouth(sm);lipRaf=requestAnimationFrame(tick)};
+  tick();
+}
+function setTalking(on){
+  $('avatar').classList.toggle('talking',on);
+  const p=st.personalities[st.personality],a=p.avatar||{};
+  if(a.talking)renderAvatar(on);
+  if(!on)stopMouth();
+}
+let hideTimer=null;
+const vol=()=>Math.max(0,Math.min(1,((st&&st.volume&&st.volume.overlay)??100)/100));
+const hideOn=()=>st&&st.overlay&&st.overlay.hideWhenIdle;
+function showWrap(){clearTimeout(hideTimer);hideTimer=null;$('wrap').classList.remove('hidden')}
+function scheduleHide(){
+  clearTimeout(hideTimer);if(!hideOn())return;
+  hideTimer=setTimeout(()=>{hideTimer=null;$('wrap').classList.add('hidden');$('bubble').classList.remove('show')},Math.max(0,+st.overlay.hideDelaySeconds||0)*1000);
+}
+function syncVisibility(){
+  if(!hideOn()){showWrap();return}
+  if(!playing&&!hideTimer)$('wrap').classList.add('hidden');
+}
+async function playSpeak(item){
+  showWrap();
+  $('who').textContent=item.label!==undefined?item.label:(item.user?`${item.user} asked: ${item.question}`:'');
+  $('msg').textContent=item.text;$('bubble').classList.add('show');
+  setMood(item.mood);setTalking(true);send({type:'start',id:item.id});
+  await new Promise(done=>{
+    let fin=false;const finish=()=>{if(fin)return;fin=true;done()};
+    const v=st.personalities[st.personality].voice||{};
+    cur={id:item.id,stop:()=>{try{cur.audio&&cur.audio.pause()}catch{}try{speechSynthesis.cancel()}catch{}finish()}};
+    if(item.overlayAudio===false){randomMouth();setTimeout(finish,1500+item.text.length*60)}
+    else if(item.audio){
+      const a=cur.audio=new Audio(`data:${item.audio.startsWith('UklGR')?'audio/wav':'audio/mpeg'};base64,`+item.audio);
+      a.onended=finish;a.onerror=finish;
+      const c=ac();let wired=false;
+      if(c){try{const n=c.createMediaElementSource(a),g=c.createGain(),an=c.createAnalyser();g.gain.value=vol();an.fftSize=512;n.connect(g);g.connect(an);an.connect(c.destination);wired=true;lipSync(an)}catch{}}
+      if(!wired){a.volume=vol();randomMouth()}
+      a.play().catch(finish);
+    }
+    else if(item.browserTts&&'speechSynthesis' in window){
+      randomMouth();const u=new SpeechSynthesisUtterance(item.text);u.pitch=v.pitch||1;u.rate=v.rate||1;u.volume=vol();u.onend=finish;u.onerror=finish;speechSynthesis.speak(u);
+    } else{randomMouth();setTimeout(finish,1500+item.text.length*55)}
+  });
+  cur=null;setTalking(false);setMood('neutral');
+  send({type:'done',id:item.id});
+  if(!hideOn()){await sleep(1500);if(!queue.length)$('bubble').classList.remove('show')}
+}
+// channel point pop-up with its own sound
+function chime(v){
+  const c=ac();if(!c)return;const t=c.currentTime;
+  [[660,0],[880,.12],[1320,.24]].forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.3*v,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.55);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.6)});
+}
+async function playPopup(it){
+  const P=st.popup||{},el=$('popup'),fill=t=>String(t).replace(/\{user\}/g,it.user||'').replace(/\{reward\}/g,it.reward||'').replace(/\{input\}/g,it.input||'');
+  $('pIcon').textContent=P.icon||'';$('pIcon').style.display=P.icon?'':'none';
+  $('pTitle').textContent=fill(it.text||P.text||'{user} redeemed {reward}');
+  $('pMsg').textContent=P.showInput&&it.input?it.input:'';$('pMsg').style.display=P.showInput&&it.input?'':'none';
+  applyLayout(st.personalities[st.personality]);
+  el.className='';void el.offsetWidth;el.className='show anim-'+(P.animation||'pop');
+  const v=Math.max(0,Math.min(1,(it.volume??80)/100))*vol();
+  if(it.obsSound===false){}else if(it.sound){try{popAudio=new Audio(it.sound);popAudio.volume=v;popAudio.play().catch(()=>chime(v))}catch{chime(v)}}else chime(v);
+  cur={id:it.id,stop:()=>{}};
+  const hold=Math.max(1,Math.min(15,+P.durationSeconds||3))*1000;
+  const t0=Date.now();while(Date.now()-t0<hold&&cur&&!cur.cancel)await sleep(100);
+  const cancelled=cur&&cur.cancel;cur=null;
+  el.classList.add('leave');await sleep(cancelled?0:380);el.className='';
+  try{popAudio&&popAudio.pause()}catch{}
+}
+
+const WPAL=['#ff5c8a','#4da3ff','#f5a524','#3ddc97','#8b5cf6','#ef6c4d','#22c3c3','#d4d94a'];
+function drawWheel(segs,hi){
+  const cv=$('wcv'),g=cv.getContext('2d'),R=400,tot=segs.reduce((a,s)=>a+s.weight,0);g.clearRect(0,0,800,800);
+  let a=-Math.PI/2;
+  segs.forEach((s,i)=>{
+    const w=s.weight/tot*Math.PI*2;
+    g.beginPath();g.moveTo(R,R);g.arc(R,R,R-8,a,a+w);g.closePath();g.fillStyle=s.color||WPAL[i%WPAL.length];g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke();
+    g.save();g.translate(R,R);g.rotate(a+w/2);g.textAlign='right';g.textBaseline='middle';g.fillStyle='#fff';g.shadowColor='#000a';g.shadowBlur=6;
+    const maxw=R-76;let fs=Math.max(20,Math.min(40,w*R*.4));g.font=`700 ${fs}px "Segoe UI",system-ui,sans-serif`;
+    while(g.measureText(s.label).width>maxw&&fs>18){fs-=2;g.font=`700 ${fs}px "Segoe UI",system-ui,sans-serif`}
+    let t=s.label;while(g.measureText(t).width>maxw&&t.length>4)t=t.slice(0,-2);if(t!==s.label)t=t.trim()+'…';
+    g.fillText(t,R-28,0);g.restore();a+=w;
+  });
+  g.beginPath();g.arc(R,R,46,0,7);g.fillStyle='#1b1b24';g.fill();g.lineWidth=6;g.strokeStyle='#fff';g.stroke();
+}
+function tick(v,f){const c=ac();if(!c)return;try{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type='square';o.frequency.value=f||900;g.gain.setValueAtTime(.06*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.06)}catch{}}
+async function playWheel(it){
+  const el=$('wheel'),cv=$('wcv'),s=document.documentElement.style,v=vol(),snd=it.obsSound!==false;
+  s.setProperty('--wx',it.x);s.setProperty('--wy',it.y);s.setProperty('--ws',it.size);
+  $('wName').textContent=(it.icon?it.icon+' ':'')+it.name;$('wRes').className='wres';$('wRes').textContent='';
+  const segs=it.segments,tot=segs.reduce((a,x)=>a+x.weight,0);drawWheel(segs);
+  let before=0;for(let i=0;i<it.index;i++)before+=segs[i].weight;
+  const sw=segs[it.index].weight/tot*360,center=(before/tot*360)+sw/2,jit=(Math.random()-.5)*sw*.7;
+  const target=360*(5+Math.floor(it.spin))+(360-center)+jit;
+  cv.style.transform='rotate(0deg)';el.className='show';cur={id:it.id,stop:()=>{cur.cancel=true}};
+  const dur=it.spin*1000,t0=performance.now();let lastSeg=-1;
+  while(true){
+    const t=performance.now()-t0;if(t>=dur||(cur&&cur.cancel))break;
+    const p=t/dur,e=1-Math.pow(1-p,3.2),ang=target*e;cv.style.transform=`rotate(${ang}deg)`;
+    let pos=((360-(ang%360))%360)/360*tot,under=0,acc=0;for(let k=0;k<segs.length;k++){acc+=segs[k].weight;if(pos<acc){under=k;break}}if(under!==lastSeg){lastSeg=under;if(snd)tick(v,700+(1-p)*500)}
+    await new Promise(r=>requestAnimationFrame(r));
+  }
+  const cancelled=cur&&cur.cancel;cv.style.transform=`rotate(${target}deg)`;
+  if(!cancelled){$('wRes').textContent='🎉 '+segs[it.index].label;$('wRes').className='wres on';if(snd)chime(v);
+    const h0=Date.now();while(Date.now()-h0<it.hold*1000&&cur&&!cur.cancel)await sleep(100)}
+  cur=null;el.className='';await sleep(cancelled?0:380);
+}
+async function pump(){
+  if(playing)return;playing=true;
+  while(queue.length){const it=queue.shift();try{it.type==='popup'?await playPopup(it):it.type==='wheel'?await playWheel(it):await playSpeak(it)}catch(e){console.error(e);cur=null}}
+  playing=false;scheduleHide();
+}
+function stopAll(){
+  queue.length=0;
+  if(cur){cur.cancel=true;cur.stop()}
+  try{speechSynthesis.cancel()}catch{}
+  $('bubble').classList.remove('show');
+}
+function connect(){
+  const ws=wsRef=new WebSocket(`ws://${location.host}/ws?role=overlay`);
+  ws.onmessage=e=>{
+    const m=JSON.parse(e.data);
+    if(m.type==='state'){if(m.version){if(window.__ver&&window.__ver!==m.version){location.reload();return}window.__ver=m.version}st=m;renderAvatar($('avatar').classList.contains('talking'));syncVisibility()}
+    else if(!st)return;
+    else if(m.type==='speak'||m.type==='popup'||m.type==='wheel'){queue.push(m);pump()}
+    else if(m.type==='skip'){if(cur&&!cur.cancel)cur.stop()}
+    else if(m.type==='stop'){stopAll()}
+    else if(m.type==='clear'){queue.length=0}
+    else if(m.type==='drop'){queue=queue.filter(x=>x.id!==m.id)}
+    else if(m.type==='sceneHide'){document.body.classList.toggle('scene-hidden',!!m.hide)}
+  };
+  ws.onclose=()=>setTimeout(connect,2000);
+}
+scheduleBlink();connect();
+</script></body></html>

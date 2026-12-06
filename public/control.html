@@ -1,0 +1,1247 @@
+<!doctype html>
+<html><head>
+<script>(function(){try{var t=localStorage.getItem('cbTheme')||'dark',d=t==='system'?!matchMedia('(prefers-color-scheme: light)').matches:t!=='light';document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})()</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat Buddy</title>
+<link rel="stylesheet" href="/ui.css"><link rel="icon" href="/icon.png"></head>
+<body>
+<div class="shell">
+<aside class="rail">
+  <div class="brand"><img src="/icon.png" alt=""><b>Chat Buddy</b></div>
+  <nav id="tabs" aria-label="Pages"></nav>
+  <div class="railfoot">
+    <div class="conn"><span class="led" id="connLed"></span><span id="status">Starting...</span></div>
+    <span id="quietChip" class="chip" style="display:none"></span>
+    <div class="row" style="margin:0;gap:6px"><button class="btn alt sm" id="setupBtn" type="button" style="flex:1"><span>Setup guide</span></button><button class="btn alt sm" id="themeBtn" type="button" title="Switch between dark, light and automatic" style="width:auto"></button></div>
+    <a class="credit" href="https://www.twitch.tv/thecookiemonsta" target="_blank" rel="noopener">Made by <b>thecookiemonsta</b></a>
+  </div>
+</aside>
+<div class="page">
+<header class="top"><div class="grow"><h1 id="pgTitle"></h1><p id="pgDesc"></p></div></header>
+<main>
+  <section id="t-console">
+    <div class="qb" id="qbRow"></div>
+    <div class="sheet" id="qbEdit" style="display:none"></div>
+    <div class="deck">
+      <div>
+        <div class="nowline" id="nowLine"><span class="eq"><i></i><i></i><i></i><i></i></span><div id="nowText">Idle. Nothing is being said.</div></div>
+        <div class="sheet"><h2>Is everything working?</h2><div class="lights" id="lights"></div></div>
+        <div class="sheet"><h2>Speech queue</h2><div id="queueBox"></div>
+          <div class="row"><button class="btn alt sm" id="qSkip" type="button">Skip this one</button><button class="btn alt sm" id="qReplay" type="button">Say the last one again</button><button class="btn alt sm" id="qClear" type="button">Clear the queue</button></div></div>
+      </div>
+      <div class="side">
+        <button class="panic" id="panicBtn" type="button">PANIC<small>Stops speech, clears the queue and goes quiet</small></button>
+        <div class="quietbar"><button class="btn alt sm" id="cQ1" type="button">Quiet 10 min</button><button class="btn alt sm" id="cQ0" type="button">End quiet mode</button></div>
+        <p class="hint" id="hotkeyNote"></p>
+        <div class="stat"><span>Replies today</span><b id="stReplies">0</b></div>
+        <div class="stat"><span>Estimated cost today</span><b id="stCost">-</b></div>
+        <div class="stat"><span>Stream</span><b id="stLive" style="font-size:16px">-</b></div>
+      </div>
+    </div>
+    <div class="sheet"><h2>Try it</h2>
+      <div class="row" style="margin-top:6px"><input id="msg" placeholder="Type something for your co-host to answer" style="flex:1;min-width:240px"><button class="btn" id="send" type="button">Send test</button></div></div>
+    <div class="sheet"><h2>Show it in OBS</h2>
+      <p class="lead">Add a Browser Source in OBS with this address. Set its width and height to your stream size, for example 1920 x 1080. Your co-host appears where you put it on the Overlay layout page.</p>
+      <div class="row" style="margin-top:6px"><input id="url" readonly style="flex:1;min-width:240px"><button class="btn alt" id="copy" type="button">Copy</button></div></div>
+    <div class="sheet"><h2>Activity</h2><pre id="log">Nothing yet.</pre></div>
+  </section>
+
+  <section id="t-personalities">
+    <div class="layout">
+      <div><h2>Personalities</h2><div class="list" id="plist"></div>
+        <div class="row"><button class="btn alt" id="newP">+ New personality</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn alt sm" id="expP" type="button">Export</button><button class="btn alt sm" id="impPBtn" type="button">Import</button><input type="file" id="impP" accept=".json,application/json" hidden></div>
+        <p class="hint">The outlined one is active on stream. Click one to edit it and make it active.</p></div>
+      <div id="editor">
+        <h2 id="edTitle">Edit personality</h2>
+        <div class="cols">
+          <div><label for="pName">Name</label><input id="pName" maxlength="40"></div>
+          <div><label for="pColor">Colour (bubble and default face)</label><input id="pColor" type="color"></div>
+          <div><label for="pReward">Channel point reward name (optional)</label><input id="pReward" placeholder="exactly as shown on Twitch"></div>
+        </div>
+        <label for="pPrompt">How should it behave? (instructions for the AI)</label>
+        <textarea id="pPrompt" placeholder="You are Buddy, a ... co-host. You speak like ... You love ... Never ..."></textarea>
+        <h2>Voice</h2>
+        <div class="cols">
+          <div data-v="windows edge azure unreal"><label for="pPitch">Voice pitch: <span id="pitchV"></span></label><input id="pPitch" type="range" min="0.3" max="2" step="0.05"></div>
+          <div data-v="windows google edge azure unreal"><label for="pRate">Speed: <span id="rateV"></span></label><input id="pRate" type="range" min="0.5" max="1.5" step="0.05"></div>
+          <div data-v="windows"><label for="pWin">Windows voice</label><select id="pWin"><option value="">Use default voice</option></select></div>
+          <div data-v="google"><label for="pGoogle">Google voice name</label><input id="pGoogle" placeholder="en-GB-Neural2-A"></div>
+          <div data-v="google"><label for="pGPitch">Google pitch (-20 to 20)</label><input id="pGPitch" type="number" min="-20" max="20"></div>
+          <div data-v="elevenlabs"><label for="pEleven">ElevenLabs voice</label><select id="pEleven"><option value="">Use default voice</option></select></div>
+          <div data-v="" id="pVoiceGW"><label for="pVoiceG">Voice</label><select id="pVoiceG"></select><input id="pVoiceGC" placeholder="Type the voice name" style="margin-top:6px;display:none"></div>
+          <div data-v="openai"><label for="pOpenai">OpenAI voice</label><select id="pOpenai"><option value="">Use default voice</option><option value="alloy">Alloy</option><option value="ash">Ash</option><option value="ballad">Ballad</option><option value="coral">Coral</option><option value="echo">Echo</option><option value="fable">Fable</option><option value="nova">Nova</option><option value="onyx">Onyx</option><option value="sage">Sage</option><option value="shimmer">Shimmer</option><option value="verse">Verse</option></select></div>
+        </div>
+        <p class="hint" id="vHint"></p>
+        <div class="row" style="margin-top:8px"><input id="vText" value="Hey chat, this is how I sound!" style="flex:1;min-width:200px" aria-label="Test sentence"><button class="btn alt" id="playV" type="button">Play voice</button></div>
+        <h2>Avatar</h2>
+        <label for="pAvatar">Character</label>
+        <select id="pAvatar"></select>
+        <div id="avCustom" style="margin-top:6px"><div class="cols">
+          <div><label>Idle image (leave empty for the built-in face)</label>
+            <div class="av"><img id="imgIdle" alt=""><div><input type="file" id="fIdle" accept="image/*"><button class="btn alt" id="edIdle" type="button" style="margin-top:6px;margin-right:6px">Edit</button><button class="btn del" id="clrIdle" style="margin-top:6px">Remove</button></div></div></div>
+          <div><label>Talking image (optional)</label>
+            <div class="av"><img id="imgTalk" alt=""><div><input type="file" id="fTalk" accept="image/*"><button class="btn alt" id="edTalk" type="button" style="margin-top:6px;margin-right:6px">Edit</button><button class="btn del" id="clrTalk" style="margin-top:6px">Remove</button></div></div></div>
+        </div></div>
+        <div id="mouthTool">
+          <p class="hint">Click the picture where the mouth is. It opens and closes while your co-host talks.</p>
+          <div class="row" style="margin-top:6px;align-items:center">
+            <label for="mtW" style="margin:0">Mouth size: <span id="mwV"></span>%</label><input type="range" id="mtW" min="2" max="40" step="any" style="max-width:220px">
+            <button class="btn alt" id="mtTest" type="button">Test talking</button><button class="btn alt" id="mtClear" type="button">No mouth animation</button>
+          </div>
+          <div class="row" style="margin-top:8px;align-items:center">
+            <label for="mtR" style="margin:0">Mouth height: <span id="mrV"></span></label><input type="range" id="mtR" min="0.2" max="1.2" step="0.05" style="max-width:200px">
+            <span class="hint" style="margin:0 0 0 6px">Nudge</span>
+            <button class="btn alt" id="mtNL" type="button" aria-label="Nudge left">&larr;</button><button class="btn alt" id="mtNU" type="button" aria-label="Nudge up">&uarr;</button><button class="btn alt" id="mtND" type="button" aria-label="Nudge down">&darr;</button><button class="btn alt" id="mtNR" type="button" aria-label="Nudge right">&rarr;</button>
+          </div>
+          <div class="row" style="margin-top:8px;align-items:center">
+            <label for="mtRot" style="margin:0">Mouth tilt: <span id="mrotV"></span>&deg;</label><input type="range" id="mtRot" min="-90" max="90" step="1" style="max-width:200px">
+            <button class="btn alt" id="mtRL" type="button" aria-label="Tilt anticlockwise">&#8634;</button><button class="btn alt" id="mtRR" type="button" aria-label="Tilt clockwise">&#8635;</button>
+            <button class="btn alt" id="mtR0" type="button">Straight</button>
+          </div>
+          <div class="row" style="margin-top:8px;align-items:center">
+            <label for="mtZoom" style="margin:0">Zoom: <span id="mzV"></span>x</label><input type="range" id="mtZoom" min="1" max="10" step="0.25" value="1" style="max-width:200px">
+            <button class="btn alt" id="mtZout" type="button" aria-label="Zoom out">&minus;</button><button class="btn alt" id="mtZin" type="button" aria-label="Zoom in">+</button>
+            <button class="btn alt" id="mtZfit" type="button">Fit</button><button class="btn alt" id="mtZface" type="button">Zoom in on the face</button>
+          </div>
+          <div id="mtView" tabindex="0" aria-label="Mouth placement picture"><div id="mtBox" class="aw"><img id="mtImg" alt="Click to place the mouth" draggable="false"><div id="mtMouth" class="mouth"></div><div id="mtDot"></div></div></div>
+          <p class="hint">Click to place the mouth. When zoomed in, drag to move around. Ctrl + scroll also zooms, and the arrow keys nudge the mouth a tiny bit and the [ and ] keys tilt it (hold Shift for bigger steps).</p>
+        </div>
+        <div id="exprBox"></div>
+        <div class="row"><button class="btn" id="saveP">Save personality</button><button class="btn del" id="delP">Delete</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="t-layout">
+    <div class="row" style="margin-top:20px;align-items:flex-end">
+      <div><label for="lyPers" style="margin-top:0">Personality</label><select id="lyPers"></select></div>
+      <div><label for="lyAspect" style="margin-top:0">Shape of your OBS source</label><select id="lyAspect"><option value="16/9">16:9 (1920 x 1080)</option><option value="16/10">16:10</option><option value="21/9">21:9 ultrawide</option><option value="4/3">4:3</option><option value="1/1">Square</option><option value="9/16">Vertical 9:16</option></select></div>
+      <button class="btn alt" id="lyReset" type="button">Reset</button><button class="btn alt" id="lyAll" type="button">Copy to all personalities</button>
+    </div>
+    <div class="row" style="margin:6px 0"><label class="chk" style="margin:0"><input type="checkbox" id="lySnap"> <span>Snap to grid</span></label><select id="lyGrid" style="width:auto"><option value="1">Fine grid (1%)</option><option value="2.5">Small grid (2.5%)</option><option value="5">Medium grid (5%)</option><option value="10">Large grid (10%)</option></select><span class="hint" style="margin:0">Hold Alt while dragging to move freely.</span></div>
+    <p class="hint">Drag the avatar, the speech bubble, the pop-up and the wheel. Drag any corner square to resize. Changes appear in OBS straight away.</p>
+    <div id="lyStage">
+      <div id="lyAvatar"></div>
+      <div id="lyBubble"><div class="who">Viewer asked: hello?</div>Hello chat! This is where I talk.<span class="lyh" data-h="bubble" data-c="nw"></span><span class="lyh" data-h="bubble" data-c="ne"></span><span class="lyh" data-h="bubble" data-c="sw"></span><span class="lyh" data-h="bubble" data-c="se"></span></div>
+      <div id="lyPopup"><div class="pi" id="lyPi"></div><div><div class="pt" id="lyPt">Viewer redeemed Hydrate</div><div class="pm" id="lyPm"></div></div><span class="lyh" data-h="popup" data-c="nw"></span><span class="lyh" data-h="popup" data-c="ne"></span><span class="lyh" data-h="popup" data-c="sw"></span><span class="lyh" data-h="popup" data-c="se"></span></div>
+      <div id="lyWheel"><span class="lyh" data-h="wheel" data-c="nw"></span><span class="lyh" data-h="wheel" data-c="ne"></span><span class="lyh" data-h="wheel" data-c="sw"></span><span class="lyh" data-h="wheel" data-c="se"></span></div>
+    </div>
+    <div class="cols" style="margin-top:14px">
+      <div><label for="lyAX">Avatar: from the left (%)</label><input id="lyAX" type="number" step="any"></div>
+      <div><label for="lyAY">Avatar: from the top (%)</label><input id="lyAY" type="number" step="any"></div>
+      <div><label for="lyAH">Avatar: height (%)</label><input id="lyAH" type="number" step="any" min="5" max="100"></div>
+      <div><label for="lyBX">Bubble: from the left (%)</label><input id="lyBX" type="number" step="any"></div>
+      <div><label for="lyBY">Bubble: from the top (%)</label><input id="lyBY" type="number" step="any"></div>
+      <div><label for="lyBW">Bubble: width (%)</label><input id="lyBW" type="number" step="any" min="8" max="95"></div>
+      <div><label for="lyBF">Bubble: text size</label><input id="lyBF" type="number" step="0.1" min="1" max="8"></div>
+      <div><label for="lyPX">Pop-up: from the left (%)</label><input id="lyPX" type="number" step="any"></div>
+      <div><label for="lyPY">Pop-up: from the top (%)</label><input id="lyPY" type="number" step="any"></div>
+      <div><label for="lyPW">Pop-up: width (%)</label><input id="lyPW" type="number" step="any" min="10" max="95"></div>
+      <div><label for="lyPF">Pop-up: text size</label><input id="lyPF" type="number" step="0.1" min="1" max="8"></div>
+      <div><label for="lyWX">Wheel: from the left (%)</label><input id="lyWX" type="number" step="any"></div><div><label for="lyWY">Wheel: from the top (%)</label><input id="lyWY" type="number" step="any"></div><div><label for="lyWW">Wheel: size (%)</label><input id="lyWW" type="number" step="any"></div>
+    </div>
+    <div class="row">
+      <button class="btn alt" id="lyBL" type="button">Avatar bottom left</button><button class="btn alt" id="lyBC" type="button">Avatar bottom centre</button><button class="btn alt" id="lyBR" type="button">Avatar bottom right</button>
+      <button class="btn alt" id="lyNext" type="button">Put the bubble beside the avatar</button>
+    </div>
+    <p class="hint">Percentages are of your OBS source, so the layout keeps its shape at any resolution. Each personality has its own layout.</p>
+    <div class="sheet" id="popupCfg"></div>
+  </section>
+
+  <section id="t-history"><div id="histForm"></div></section>
+  <section id="t-wheel"><div id="wheelForm"></div></section>
+  <section id="t-library"><div id="libForm"></div></section>
+  <section id="t-rewards"><div id="reForm"></div></section>
+  <section id="t-safety"><div id="safeForm"></div></section>
+  <section id="t-settings"><div id="settingsForm"></div>
+    <div class="row savebar"><button class="btn" id="saveS" type="button">Save settings</button><span class="hint" style="margin:0">Changing the port needs an app restart. Keys are stored only on this PC.</span></div></section>
+  <section id="t-system"><div id="sysForm"></div></section>
+</main>
+</div>
+</div>
+
+<div id="wiz"><div class="wbox"><div id="wizSteps"></div><div id="wizBody"></div>
+  <div class="row" id="wizNav"><button class="btn alt" id="wBack">Back</button><button class="btn" id="wNext">Next</button><button class="btn alt" id="wSkip" style="margin-left:auto">Skip setup</button></div></div></div>
+<div id="imgEd"><div class="edbox">
+  <div class="edtools">
+    <h2 style="margin-top:0">Edit image</h2>
+    <p class="hint" id="edInfo"></p>
+    <h3>Crop</h3>
+    <p class="hint">Drag on the picture to select an area, then crop.</p>
+    <div class="row" style="margin-top:6px"><button class="btn alt" id="edCrop" type="button">Crop to selection</button><button class="btn alt" id="edTrim" type="button">Trim empty edges</button></div>
+    <h3>Size</h3>
+    <div class="row" style="margin-top:6px;align-items:center"><input id="edW" type="number" min="16" aria-label="Width" style="width:90px"><span>x</span><input id="edH" type="number" min="16" aria-label="Height" style="width:90px"><span>px</span></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="edLock" checked> Keep the shape</label>
+    <div class="row" style="margin-top:8px"><button class="btn alt" id="edResize" type="button">Resize</button><button class="btn alt" id="edHalf" type="button">Half</button><button class="btn alt" id="edDouble" type="button">Double</button></div>
+    <p class="hint">Making a picture bigger can make it look soft. A larger original stays sharper.</p>
+    <h3>Brush</h3>
+    <div class="row" style="margin-top:6px"><label class="edm"><input type="radio" name="edMode" value="select" checked> Select</label><label class="edm"><input type="radio" name="edMode" value="erase"> Erase</label><label class="edm"><input type="radio" name="edMode" value="restore"> Restore</label></div>
+    <label for="edBrush">Brush size: <span id="edBrushV"></span></label><input type="range" id="edBrush" min="4" max="160" value="36">
+    <div class="row"><button class="btn alt" id="edUndo" type="button">Undo</button><button class="btn alt" id="edReset" type="button">Start over</button></div>
+  </div>
+  <div class="edmain"><div id="edStage"><canvas id="edCanvas"></canvas><div id="edSel"></div><div id="edCursor"></div></div></div>
+  <div class="row edfoot"><button class="btn" id="edUse" type="button">Use this image</button><button class="btn alt" id="edOrig" type="button">Use the original file as it is</button><button class="btn alt" id="edCancel" type="button" style="margin-left:auto">Cancel</button></div>
+</div></div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify(b||{})}).then(r=>r.json());
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),Math.max(1800,t.length*55))};
+let S=null,CFG=null,editId=null,draft=null;
+
+// pages
+const IC={
+ console:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ personalities:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+ layout:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15h8M11 3v18"/>',
+ history:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+ wheel:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>',
+ library:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+ rewards:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+ safety:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+ settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+ system:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+const NAV=[
+ ['Live',[['console','Console','Is everything working? See what it is saying and stop it if you need to.'],['history','History','Everything your co-host has said, with saved audio you can play again.']]],
+ ['Build',[['personalities','Personalities','Who your co-host is: how it talks, sounds and looks.'],['layout','Overlay layout','Place the avatar, speech bubble and redemption pop-up on your stream.'],['wheel','Wheel','Spin a wheel of results you choose. Your co-host reacts to what it lands on.'],['library','Commands and memory','Custom commands, what it remembers about viewers, and what it knows about your stream.']]],
+ ['Connect',[['rewards','Rewards and events','Who can talk to it, channel point rewards, and what it reacts to.'],['safety','Safety and limits','Keep replies clean, set a panic button and cap what it can spend.'],['settings','Settings','Chat, AI, voice and listening.']]],
+ ['System',[['system','System','App behaviour, the OBS link, backups and updates.']]]];
+const PAGE={};
+for(const [grp,items] of NAV){
+  const g=document.createElement('div');g.className='navgroup';g.textContent=grp;$('tabs').appendChild(g);
+  for(const [id,name,desc] of items){PAGE[id]=[name,desc];const b=document.createElement('button');b.dataset.t=id;b.type='button';b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg><span>${name}</span><i class="dotbad"></i>`;b.onclick=()=>show(id);$('tabs').appendChild(b)}
+}
+let curTab='';
+function show(id){
+  curTab=id;
+  if(id==='rewards'&&S&&CFG){if(!REdone){renderRE();REdone=true}else reRefresh()}
+  if(id==='layout'&&S&&CFG){lyOpen(LY.id&&S.personalities[LY.id]?LY.id:S.personality);renderPopupCfg()}
+  if(S&&CFG&&window.pageOpen)pageOpen(id);
+  $('pgTitle').textContent=PAGE[id][0];$('pgDesc').textContent=PAGE[id][1];document.title=PAGE[id][0]+' - Chat Buddy';
+  document.querySelectorAll('main>section').forEach(x=>x.classList.toggle('on',x.id==='t-'+id));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  scrollTo(0,0);
+}
+// sub-navigation inside a page: panes are .subpane[data-sub]
+function subnav(root,panes,key){
+  const bar=document.createElement('div');bar.className='seg';bar.setAttribute('role','tablist');
+  const open=id=>{root.querySelectorAll(':scope>.subpane').forEach(p=>p.classList.toggle('on',p.dataset.sub===id));bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));try{sessionStorage.setItem('sub-'+key,id)}catch{}};
+  for(const [id,name] of panes){const b=document.createElement('button');b.type='button';b.dataset.s=id;b.textContent=name;b.onclick=()=>open(id);bar.appendChild(b)}
+  root.prepend(bar);let st=null;try{st=sessionStorage.getItem('sub-'+key)}catch{}
+  open(panes.some(p=>p[0]===st)?st:panes[0][0]);return bar;
+}
+// one settings row: label and hint on the left, the control on the right
+const R=(label,ctl,hint,dep,id)=>`<div class="srow"${id?` id="${id}"`:''}${dep?` data-dep="${dep}"`:''}><div class="lab">${label}${hint?`<p class="hint">${hint}</p>`:''}</div><div class="ctl">${ctl}</div></div>`;
+
+// personalities
+const blank=()=>({rewardTitle:'',name:'New personality',color:'#5cb8ff',prompt:'',voice:{pitch:1,rate:1,googleVoice:'',googlePitch:0,elevenlabsVoiceId:'',openaiVoice:'',winVoice:''},avatar:{idle:'',talking:''}});
+function renderList(){
+  $('plist').innerHTML='';
+  for(const [id,p] of Object.entries(S.personalities)){
+    const b=document.createElement('button');b.className='p'+(id===editId?' edit':'')+(id===S.personality?' active':'');b.style.setProperty('--pc',p.color);
+    b.innerHTML=`<span class="dot" style="background:${p.color}"></span><span>${p.name.replace(/</g,'&lt;')}<small>${id===S.personality?'Active':''}</small></span>`;
+    b.onclick=async()=>{S=await post('/api/personality',{id});loadEditor(id)};
+    $('plist').appendChild(b);
+  }
+  applyVoiceFields();
+}
+function loadEditor(id){
+  avatarMode=null;editId=id; draft=id?JSON.parse(JSON.stringify(S.personalities[id])):blank();
+  draft.voice=Object.assign(blank().voice,draft.voice);draft.avatar=Object.assign(blank().avatar,draft.avatar);
+  $('edTitle').textContent=id?'Edit personality':'New personality';
+  $('pName').value=draft.name;$('pColor').value=draft.color;$('pPrompt').value=draft.prompt;
+  $('pPitch').value=draft.voice.pitch;$('pRate').value=draft.voice.rate;$('pGoogle').value=draft.voice.googleVoice;$('pGPitch').value=draft.voice.googlePitch;setVoiceSel($('pEleven'),draft.voice.elevenlabsVoiceId);$('pOpenai').value=draft.voice.openaiVoice||'';$('pReward').value=draft.rewardTitle||'';setSel($('pWin'),draft.voice.winVoice||'','Saved voice');pvgRefresh(true);
+  $('pitchV').textContent=draft.voice.pitch;$('rateV').textContent=draft.voice.rate;
+  imgs();renderList();
+}
+function imgs(){for(const [k,i] of [['idle','imgIdle'],['talking','imgTalk']]){const el=$(i);el.src=draft.avatar[k]||'';el.style.visibility=draft.avatar[k]?'visible':'hidden'}$('edIdle').disabled=!draft.avatar.idle;$('edTalk').disabled=!draft.avatar.talking;refreshAvatarUI();window.exprUI&&exprUI()}
+$('pPitch').oninput=()=>$('pitchV').textContent=$('pPitch').value;
+$('pRate').oninput=()=>$('rateV').textContent=$('pRate').value;
+for(const [f,k,e] of [['fIdle','idle','edIdle'],['fTalk','talking','edTalk']]){
+  const done=url=>{draft.avatar[k]=url;if(k==='idle'){draft.avatar.mouth=null;toast('Click the picture to place the mouth')}imgs()};
+  $(f).onchange=()=>{const file=$(f).files[0];$(f).value='';if(file)openImageEditor({file,name:$('pName').value,onDone:done})};
+  $(e).onclick=()=>openImageEditor({url:draft.avatar[k],name:$('pName').value,onDone:done});
+}
+$('clrIdle').onclick=()=>{draft.avatar.idle='';imgs()};$('clrTalk').onclick=()=>{draft.avatar.talking='';imgs()};
+$('newP').onclick=()=>{editId=null;loadEditor(null)};
+$('saveP').onclick=async()=>{
+  if(!$('pName').value.trim()||!$('pPrompt').value.trim()){toast('Add a name and instructions');return}
+  Object.assign(draft,{name:$('pName').value.trim(),color:$('pColor').value,prompt:$('pPrompt').value,rewardTitle:$('pReward').value.trim()});
+  Object.assign(draft.voice,{pitch:+$('pPitch').value,rate:+$('pRate').value,googleVoice:$('pGoogle').value.trim(),googlePitch:+$('pGPitch').value||0,elevenlabsVoiceId:$('pEleven').value.trim(),openaiVoice:$('pOpenai').value,winVoice:$('pWin').value});
+  if(editId&&S.personalities[editId]&&S.personalities[editId].layout)draft.layout=S.personalities[editId].layout;
+  const j=await post('/api/personality/save',{id:editId,data:draft});S=j;
+  if(!editId){S=await post('/api/personality',{id:j.id})}
+  loadEditor(j.id);toast('Saved');
+};
+$('delP').onclick=async()=>{
+  if(!editId||Object.keys(S.personalities).length<2){toast('Keep at least one personality');return}
+  if(!confirm('Delete "'+draft.name+'"?'))return;
+  S=await post('/api/personality/delete',{id:editId});loadEditor(S.personality);toast('Deleted');
+};
+
+// image editor: crop, resize, remove background, brush
+const ED={cur:null,orig:null,undo:[],file:null,name:'',onDone:null,sel:null,busy:false};
+const edC=()=>$('edCanvas');
+const cloneC=c=>{const n=document.createElement('canvas');n.width=c.width;n.height=c.height;n.getContext('2d').drawImage(c,0,0);return n};
+const edMode=()=>document.querySelector('input[name=edMode]:checked').value;
+function edInfo(){$('edInfo').textContent=`${edC().width} x ${edC().height} px`;$('edW').value=edC().width;$('edH').value=edC().height}
+function edSnap(both){ED.undo.push({cur:cloneC(edC()),orig:both?cloneC(ED.orig):null});if(ED.undo.length>8)ED.undo.shift()}
+function edSetSize(w,h){const c=edC();c.width=w;c.height=h}
+function edSetBoth(curSrc,origSrc){
+  const c=edC();c.width=curSrc.width;c.height=curSrc.height;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(curSrc,0,0);
+  if(origSrc)ED.orig=origSrc;edClearSel();edInfo();
+}
+function edClearSel(){ED.sel=null;$('edSel').style.display='none'}
+function edLoad(img){
+  const o=document.createElement('canvas');o.width=img.naturalWidth||img.width;o.height=img.naturalHeight||img.height;o.getContext('2d').drawImage(img,0,0);
+  ED.orig=o;ED.undo=[];edSetBoth(o,o);ED.orig=cloneC(o);ED.first=cloneC(o);
+}
+function openImageEditor({file,url,name,onDone}){
+  ED.file=file||null;ED.name=name||'avatar';ED.onDone=onDone;
+  const img=new Image();
+  img.onload=()=>{edLoad(img);$('imgEd').classList.add('on');$('edOrig').style.display=file?'':'none'};
+  img.onerror=()=>toast('Could not open that image');
+  img.src=file?URL.createObjectURL(file):url;
+}
+const edClose=()=>$('imgEd').classList.remove('on');
+$('edCancel').onclick=edClose;
+$('edUndo').onclick=()=>{const s=ED.undo.pop();if(!s){toast('Nothing to undo');return}edSetBoth(s.cur,s.orig)};
+$('edReset').onclick=()=>{edSnap(true);edSetBoth(cloneC(ED.first),cloneC(ED.first))};   // back to the picture as it was opened
+// crop
+function edPoint(e){const r=edC().getBoundingClientRect(),k=edC().width/r.width;return{x:Math.max(0,Math.min(edC().width,(e.clientX-r.left)*k)),y:Math.max(0,Math.min(edC().height,(e.clientY-r.top)*k)),k,r}}
+function edDrawSel(){
+  const s=ED.sel,c=edC(),r=c.getBoundingClientRect(),k=r.width/c.width,el=$('edSel');
+  if(!s||s.w<2||s.h<2){el.style.display='none';return}
+  Object.assign(el.style,{display:'block',left:s.x*k+'px',top:s.y*k+'px',width:s.w*k+'px',height:s.h*k+'px'});
+}
+function edCropTo(x,y,w,h){
+  x=Math.round(x);y=Math.round(y);w=Math.round(w);h=Math.round(h);if(w<4||h<4)return;
+  edSnap(true);
+  const cut=src=>{const n=document.createElement('canvas');n.width=w;n.height=h;n.getContext('2d').drawImage(src,x,y,w,h,0,0,w,h);return n};
+  const nc=cut(edC()),no=cut(ED.orig);edSetBoth(nc,no);
+}
+$('edCrop').onclick=()=>{const s=ED.sel;if(!s||s.w<4||s.h<4){toast('Drag on the picture to select an area first');return}edCropTo(s.x,s.y,s.w,s.h)};
+$('edTrim').onclick=()=>{
+  const c=edC(),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0){toast('The picture is empty');return}
+  if(x0===0&&y0===0&&x1===c.width-1&&y1===c.height-1){toast('Nothing to trim');return}
+  edCropTo(x0,y0,x1-x0+1,y1-y0+1);
+};
+// resize
+function edResizeTo(w,h){
+  w=Math.max(16,Math.round(w));h=Math.max(16,Math.round(h));if(w>12000||h>12000){toast('That is very large. Keep it under 12000 px');return}
+  edSnap(true);
+  const rs=src=>{const n=document.createElement('canvas');n.width=w;n.height=h;const x=n.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);return n};
+  const nc=rs(edC()),no=rs(ED.orig);edSetBoth(nc,no);
+}
+$('edW').oninput=()=>{if($('edLock').checked&&edC().width)$('edH').value=Math.round($('edW').value*edC().height/edC().width)};
+$('edH').oninput=()=>{if($('edLock').checked&&edC().height)$('edW').value=Math.round($('edH').value*edC().width/edC().height)};
+$('edResize').onclick=()=>edResizeTo(+$('edW').value,+$('edH').value);
+$('edHalf').onclick=()=>edResizeTo(edC().width/2,edC().height/2);
+$('edDouble').onclick=()=>edResizeTo(edC().width*2,edC().height*2);
+// pointer: select area / erase / restore
+let edDrag=null,edLast=null;
+const stage=$('edStage');
+function edBrushR(k){return +$('edBrush').value*k/2}
+function edStroke(p){
+  const c=edC(),x=c.getContext('2d'),m=edMode(),r=edBrushR(p.k),steps=Math.max(1,Math.ceil(Math.hypot(p.x-edLast.x,p.y-edLast.y)/(r/2)));
+  for(let i=1;i<=steps;i++){
+    const px=edLast.x+(p.x-edLast.x)*i/steps,py=edLast.y+(p.y-edLast.y)*i/steps;
+    x.save();x.beginPath();x.arc(px,py,r,0,Math.PI*2);
+    if(m==='erase'){x.globalCompositeOperation='destination-out';x.fill()}
+    else{x.clip();const bx=Math.max(0,Math.floor(px-r)),by=Math.max(0,Math.floor(py-r)),bw=Math.min(c.width-bx,Math.ceil(r*2)),bh=Math.min(c.height-by,Math.ceil(r*2));x.drawImage(ED.orig,bx,by,bw,bh,bx,by,bw,bh)}
+    x.restore();
+  }
+  edLast=p;
+}
+stage.addEventListener('pointerdown',e=>{
+  if(ED.busy)return;const p=edPoint(e);stage.setPointerCapture(e.pointerId);
+  if(edMode()==='select'){edDrag={x:p.x,y:p.y};ED.sel={x:p.x,y:p.y,w:0,h:0};edDrawSel()}
+  else{edSnap(false);edDrag={paint:true};edLast=p;edStroke(p)}
+});
+stage.addEventListener('pointermove',e=>{
+  const p=edPoint(e),cur=$('edCursor'),m=edMode();
+  if(m==='select')cur.style.display='none';
+  else{cur.style.display='block';const rr=stage.getBoundingClientRect();cur.style.left=e.clientX-rr.left+'px';cur.style.top=e.clientY-rr.top+'px';cur.style.width=cur.style.height=$('edBrush').value+'px'}
+  if(!edDrag)return;
+  if(edDrag.paint)edStroke(p);
+  else{ED.sel={x:Math.min(edDrag.x,p.x),y:Math.min(edDrag.y,p.y),w:Math.abs(p.x-edDrag.x),h:Math.abs(p.y-edDrag.y)};edDrawSel()}
+});
+stage.addEventListener('pointerup',()=>{edDrag=null;edLast=null});
+stage.addEventListener('pointerleave',()=>{$('edCursor').style.display='none'});
+stage.addEventListener('dblclick',edClearSel);
+$('edBrush').oninput=()=>$('edBrushV').textContent=$('edBrush').value+' px';$('edBrushV').textContent=$('edBrush').value+' px';
+// finish
+async function edUpload(dataUrl){
+  const j=await post('/api/avatar',{name:ED.name,dataUrl});
+  if(!j.url){toast(j.error||'Could not save the image');return}
+  edClose();ED.onDone&&ED.onDone(j.url);
+}
+$('edUse').onclick=()=>{
+  if(ED.busy)return;const b=$('edUse');b.disabled=true;b.textContent='Saving...';
+  edC().toBlob(blob=>{const r=new FileReader();r.onload=async()=>{try{await edUpload(r.result)}finally{b.disabled=false;b.textContent='Use this image'}};r.readAsDataURL(blob)},'image/png');
+};
+$('edOrig').onclick=()=>{const r=new FileReader();r.onload=()=>edUpload(r.result);r.readAsDataURL(ED.file)};
+
+// extra voice providers (Edge, StreamElements, Fish, Groq, Gemini, Unreal, Azure, Kokoro, custom)
+let TTST={},ttsxCur='';
+const ttsxProv=id=>CAT.tts.find(p=>p.id===id);
+const voiceOptsHtml=(p,sel)=>p.voices.map(v=>`<option value="${v.id}"${v.id===sel?' selected':''}>${esc(v.name)}</option>`).join('')+`<option value="__custom"${sel==='__custom'?' selected':''}>Other (type a name)</option>`;
+function renderTTSX(){
+  TTST=JSON.parse(JSON.stringify((CFG.tts&&CFG.tts.providers)||{}));ttsxCur=CFG.tts.provider;
+  $('s_tts_provider').closest('.srow').insertAdjacentHTML('afterend',
+   R('<label for="s_ttsx_key">API key</label>','<input id="s_ttsx_key" type="password" autocomplete="off">',null,null,'ttsxKeyW')+
+   R('<label for="s_ttsx_region">Region</label>','<input id="s_ttsx_region" placeholder="for example eastus">',null,null,'ttsxRegionW')+
+   R('<label for="s_ttsx_base">Base URL</label>','<input id="s_ttsx_base">',null,null,'ttsxBaseW')+
+   R('<label for="s_ttsx_model">Model</label>','<select id="s_ttsx_model" data-tiered></select><input id="s_ttsx_modelC" placeholder="Type the model name">',null,null,'ttsxModelW')+
+   R('<label for="s_ttsx_voice">Default voice</label>','<select id="s_ttsx_voice"></select><input id="s_ttsx_voiceC" placeholder="Type the voice name">',null,null,'ttsxVoiceW'));
+  loadTTSX(ttsxCur);
+  $('s_tts_provider').addEventListener('change',()=>{storeTTSX(ttsxCur);ttsxCur=$('s_tts_provider').value;loadTTSX(ttsxCur)});
+  for(const id of ['s_ttsx_model','s_ttsx_voice'])$(id).addEventListener('change',ttsxShowC);
+}
+function ttsxShowC(){
+  const p=ttsxProv(ttsxCur);if(!p||!p.kind)return;
+  $('s_ttsx_modelC').style.display=($('s_ttsx_model').value==='__custom'||!p.models.length)?'':'none';
+  $('s_ttsx_voiceC').style.display=($('s_ttsx_voice').value==='__custom'||!p.voices.length)?'':'none';
+}
+function loadTTSX(id){
+  const p=ttsxProv(id),st=TTST[id]||{};
+  for(const w of ['ttsxKeyW','ttsxRegionW','ttsxBaseW','ttsxModelW','ttsxVoiceW'])$(w).style.display='none';
+  if(!p||!p.kind)return;
+  if(p.needsKey!==false){$('ttsxKeyW').style.display='';$('s_ttsx_key').value=st.apiKey||''}
+  if(p.hasRegion){$('ttsxRegionW').style.display='';$('s_ttsx_region').value=st.region||''}
+  if(p.showBase||p.custom){$('ttsxBaseW').style.display='';$('s_ttsx_base').value=st.baseUrl||p.baseUrl||''}
+  if(p.models.length||p.custom){
+    $('ttsxModelW').style.display='';
+    const sm=p.models.length?splitModel(p,st.model||p.defaultModel||p.models[0].id):{sel:'__custom',custom:st.model||''};
+    const sel=$('s_ttsx_model');sel.innerHTML=modelOpts(p,sm.sel);enhanceSelect(sel);
+    sel.nextElementSibling.style.display=p.models.length?'':'none';$('s_ttsx_modelC').value=sm.custom;
+  }
+  if(p.voices.length||p.customVoice||p.custom){
+    $('ttsxVoiceW').style.display='';
+    const cur=st.voice||p.defaultVoice||'',known=p.voices.some(v=>v.id===cur),sel=$('s_ttsx_voice');
+    sel.innerHTML=voiceOptsHtml(p,p.voices.length?(known?cur:'__custom'):'__custom');sel.style.display=p.voices.length?'':'none';
+    $('s_ttsx_voiceC').value=known?'':cur;
+  }
+  ttsxShowC();
+}
+function storeTTSX(id){
+  const p=ttsxProv(id);if(!p||!p.kind)return;const st=Object.assign({},TTST[id]);
+  if(p.needsKey!==false)st.apiKey=$('s_ttsx_key').value.trim();
+  if(p.hasRegion)st.region=$('s_ttsx_region').value.trim();
+  if(p.showBase||p.custom)st.baseUrl=$('s_ttsx_base').value.trim();
+  if(p.models.length||p.custom){const sel=$('s_ttsx_model');st.model=(sel.value==='__custom'||!p.models.length)?$('s_ttsx_modelC').value.trim():sel.value}
+  if(p.voices.length||p.customVoice||p.custom){const sel=$('s_ttsx_voice');st.voice=(sel.value==='__custom'||!p.voices.length)?$('s_ttsx_voiceC').value.trim():sel.value}
+  TTST[id]=st;
+}
+// per-personality voice for those providers
+let pvgProv=null;
+function pvgRefresh(force){
+  const id=S&&S.ttsProvider,prov=CAT&&CAT.tts.find(p=>p.id===id);
+  if(!prov||!prov.kind||!draft){pvgProv=null;return}
+  if(!force&&pvgProv===id)return;pvgProv=id;
+  const cur=((draft.voice||{}).voices||{})[id]||'',known=prov.voices.some(v=>v.id===cur),sel=$('pVoiceG');
+  sel.innerHTML='<option value="">Use default voice</option>'+prov.voices.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('')+(prov.customVoice?'<option value="__custom">Other (type a name)</option>':'');
+  sel.style.display=prov.voices.length?'':'none';
+  sel.value=cur?(known?cur:'__custom'):'';
+  $('pVoiceGC').value=known||!cur?'':cur;
+  $('pVoiceGC').style.display=(!prov.voices.length||sel.value==='__custom')?'':'none';
+}
+$('pVoiceG').onchange=()=>{
+  draft.voice.voices=draft.voice.voices||{};const v=$('pVoiceG').value;
+  $('pVoiceGC').style.display=v==='__custom'?'':'none';
+  draft.voice.voices[S.ttsProvider]=v==='__custom'?$('pVoiceGC').value.trim():v;
+};
+$('pVoiceGC').oninput=()=>{draft.voice.voices=draft.voice.voices||{};draft.voice.voices[S.ttsProvider]=$('pVoiceGC').value.trim()};
+
+// rewards and events page
+let REdone=false;
+const csvList=v=>String(v||'').split(',').map(s=>s.trim()).filter(Boolean);
+const LEVELS=[['everyone','Everyone'],['subs','Subscribers, VIPs, moderators and me'],['vips','VIPs, moderators and me'],['mods','Moderators and me (admins)'],['broadcaster','Only me, the broadcaster']];
+const EVDEF=[
+ ['bits','Bits (cheers)','Minimum bits to react to',''],
+ ['sub','New subscribers',null,''],
+ ['resub','Resubscribers (with their message)',null,''],
+ ['gift','Gifted subscriptions','Minimum gifts at once',''],
+ ['raid','Raids','Minimum raiders',''],
+ ['follow','New followers',null,'Twitch direct needs the permission token with moderator:read:followers. Streamer.bot works without it.'],
+ ['newchatter','First-time chatters',null,''],
+ ['live','You go live',null,'Checked once a minute. Needs a permission token on the Channel points tab.'],
+ ['hypebegin','Hype train starts',null,'Needs a permission token with channel:read:hype_train.'],
+ ['hypeend','Hype train ends',null,'{amount} is the level it reached. Needs channel:read:hype_train.'],
+ ['pollend','Poll ends',null,'{message} is the poll question and {recipient} is the winning choice. Needs channel:read:polls.'],
+ ['predictionend','Prediction ends',null,'{message} is the question and {recipient} is the winning outcome. Needs channel:read:predictions.'],
+ ['startup','Chat Buddy starts',null,'A short hello a few seconds after the app opens.']];
+const whOpts=()=>((CFG&&CFG.wheels)||[]).map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('')||'<option value="">No wheels yet</option>';
+const persOpts=()=>Object.entries(S.personalities).map(([id,p])=>`<option value="${id}">${esc(p.name)}</option>`).join('');
+function evCard(k,title,minLabel,note){
+  const e=((CFG.events||{})[k])||{};
+  return `<div class="evc"><label class="chk"><input type="checkbox" id="ev_${k}_on"${e.enabled?' checked':''}> <b>${title}</b></label>
+    <div class="cols">${minLabel?`<div><label for="ev_${k}_min">${minLabel}</label><input id="ev_${k}_min" type="number" min="0" value="${e.min||0}"></div>`:''}
+      <div><label class="chk" style="margin-top:${minLabel?'30px':'8px'}"><input type="checkbox" id="ev_${k}_bq"${e.bypassQuiet?' checked':''}> Skip the quiet timer</label></div></div>
+    <label for="ev_${k}_prompt">What to tell the co-host</label><textarea id="ev_${k}_prompt" rows="2">${esc(e.prompt||'')}</textarea>
+    ${note?`<p class="hint">${note}</p>`:''}</div>`;
+}
+function renderRE(){
+  const a=CFG.access||{},q=CFG.quiet||{},cp=CFG.channelPoints||{};
+  $('reForm').innerHTML=`
+  <div class="subpane" data-sub="who">
+    <div class="sheet"><h2>Who can talk to it</h2>
+      ${R('<label for="re_level">Who can start a reply in chat</label>',`<select id="re_level">${LEVELS.map(([v,t])=>`<option value="${v}"${v===(a.level||'everyone')?' selected':''}>${t}</option>`).join('')}</select>`,'This covers chat commands, name mentions and random replies. Channel point talk rewards, events such as bits and subs, and your own voice always get through.')}
+      ${R('<label for="re_allow">Always allow these users</label>',`<input id="re_allow" value="${esc((a.allow||[]).join(', '))}" placeholder="names, separated by commas">`)}
+      ${R('<label for="re_block">Never reply to these users</label>',`<input id="re_block" value="${esc((a.block||[]).join(', '))}" placeholder="names, separated by commas">`)}
+    </div>
+    <div class="sheet"><h2>Quiet timer</h2>
+      ${R('<label for="re_qafter">Stay quiet after each reply</label>',`<input id="re_qafter" type="number" min="0" step="1" value="${q.afterReplyMinutes||0}"> <span class="hint">minutes (0 = off)</span>`,'Stops it answering again straight away.')}
+      ${R('<label for="re_qman">Quiet mode length</label>',`<input id="re_qman" type="number" min="1" step="1" value="${q.manualMinutes||10}"> <span class="hint">minutes</span>`,'Used by the Quiet button and the panic button.')}
+      ${R('Quiet mode now',`<div class="row" style="margin:0"><button class="btn" id="reQon" type="button">Start quiet mode</button><button class="btn alt" id="reQoff" type="button">End quiet mode</button></div><p class="hint" id="quietLeft"></p>`,'Chat commands, name mentions, random replies and voice replies are ignored while it is quiet. Rewards and events set to skip the quiet timer still get through.')}
+    </div>
+  </div>
+  <div class="subpane" data-sub="points">
+    <div class="sheet"><h2>Channel point rewards</h2>
+      <div id="reLight"></div>
+      ${R('<label for="re_cpOn">Turn on channel point rewards</label>',`<label class="chk" style="margin:0"><input type="checkbox" id="re_cpOn"${cp.enabled?' checked':''}> <span>On</span></label>`,'Channel points need Twitch Affiliate or Partner. Press Save after turning this on.')}
+      ${R('<label for="re_token">Twitch permission token</label>',`<input id="re_token" type="password" autocomplete="off" value="${esc(cp.pointsToken||'')}"><div class="row"><button class="btn alt sm" id="reCheck" type="button">Check token</button><a class="hint" href="https://twitchtokengenerator.com" target="_blank">Get a token (choose Custom Scope Token)</a></div><p class="hint" id="reTok"></p>`,'From your channel account. It needs channel:read:redemptions to react to rewards and channel:manage:redemptions to create them. Add moderator:read:followers, channel:read:hype_train, channel:read:polls and channel:read:predictions for the extra events.')}
+      ${R('<label for="re_refresh">Refresh token (optional)</label>',`<input id="re_refresh" type="password" autocomplete="off" value="${esc(cp.pointsRefresh||'')}">`,'The Refresh Token from the same page. With it, Chat Buddy renews an expired token by itself.')}
+      ${R('<label for="re_fulfil">After it answers</label>',`<label class="chk" style="margin:0"><input type="checkbox" id="re_fulfil"${cp.autoFulfill!==false?' checked':''}> <span>Mark the redemption as done</span></label><label class="chk" style="margin:0"><input type="checkbox" id="re_refund"${cp.refundOnFail!==false?' checked':''}> <span>Refund the points if it cannot answer</span></label>`)}
+      ${R('<label for="re_revert">Switch personality back after</label>',`<input id="re_revert" type="number" min="0" step="1" value="${cp.revertMinutes||0}"> <span class="hint">minutes (0 = stay on it)</span>`)}
+    </div>
+    <div class="sheet"><h2>Your rewards</h2><p class="lead">Linked rewards get a pop-up and sound on your stream before the co-host speaks. Style them on the Overlay layout page.</p><div id="reRewards"></div>
+      <h3>Create a reward on Twitch</h3>
+      <div class="cols">
+        <div><label for="rc_title">Reward name</label><input id="rc_title" maxlength="45" placeholder="Talk to Buddy"></div>
+        <div><label for="rc_cost">Cost (points)</label><input id="rc_cost" type="number" min="1" value="500"></div>
+        <div><label for="rc_type">What it does</label><select id="rc_type"><option value="talk">Talk to the co-host (viewer types a message)</option><option value="note">Add a note about the viewer (co-host remembers it)</option><option value="wheel">Spin a wheel</option><option value="personality">Switch the personality</option></select></div>
+        <div id="rc_persW" style="display:none"><label for="rc_pers">Switches to</label><select id="rc_pers" class="persSel"></select></div>
+        <div id="rc_wheelW" style="display:none"><label for="rc_wheel">Wheel to spin</label><select id="rc_wheel" class="whSel"></select></div>
+        <div><label for="rc_prompt">Description viewers see</label><input id="rc_prompt" maxlength="200" placeholder="Say something and Buddy will answer out loud"></div>
+        <div><label for="rc_cd">Cooldown (seconds, 0 = none)</label><input id="rc_cd" type="number" min="0" value="0"></div>
+      </div>
+      <div class="row" style="margin-top:6px"><button class="btn" id="rcCreate" type="button">Create on Twitch</button></div>
+      <h3>Link a reward you already have</h3>
+      <div class="row" style="margin-top:6px"><button class="btn alt" id="rlLoad" type="button">Load my rewards</button></div>
+      <div id="rlPanel" style="display:none">
+        <div class="cols">
+          <div><label for="rl_pick">Reward</label><select id="rl_pick"></select></div>
+          <div><label for="rl_type">What it does</label><select id="rl_type"><option value="talk">Talk to the co-host</option><option value="note">Add a note about the viewer</option><option value="wheel">Spin a wheel</option><option value="personality">Switch the personality</option></select></div>
+          <div id="rl_persW" style="display:none"><label for="rl_pers">Switches to</label><select id="rl_pers" class="persSel"></select></div>
+          <div id="rl_wheelW" style="display:none"><label for="rl_wheel">Wheel to spin</label><select id="rl_wheel" class="whSel"></select></div>
+        </div>
+        <div class="row" style="margin-top:6px"><button class="btn" id="rlLink" type="button">Link it</button></div>
+      </div>
+      <p class="hint" id="reStatus"></p>
+    </div>
+  </div>
+  <div class="subpane" data-sub="events">
+    <div class="sheet"><h2>React to viewers</h2>
+      <p class="lead">The co-host says something when these happen. Use {user}, {amount}, {tier}, {months}, {recipient}, {message} and {message_part} in the text. Bits, subs, gifts, raids and first-time chatters are read straight from Twitch chat, so they need no token. With Streamer.bot they come from Streamer.bot.</p>
+      ${EVDEF.slice(0,7).map(x=>evCard(...x)).join('')}</div>
+    <div class="sheet"><h2>React to your stream</h2>${EVDEF.slice(7).map(x=>evCard(...x)).join('')}</div>
+  </div>
+  <div class="row savebar"><button class="btn" id="saveRE" type="button">Save</button></div>`;
+  subnav($('reForm'),[['who','Who can talk'],['points','Channel points'],['events','Events']],'rewards');
+  fillPers();renderRewards();wireRE();updateQuiet();window.onState&&S&&onState(S);
+}
+function fillPers(){document.querySelectorAll('.persSel').forEach(s=>{const v=s.value;s.innerHTML=persOpts();if(v&&S.personalities[v])s.value=v});document.querySelectorAll('.whSel').forEach(s=>{const v=s.value;s.innerHTML=whOpts();if(v)s.value=v})}
+async function saveRE(silent){
+  const out={access:{level:$('re_level').value,allow:csvList($('re_allow').value),block:csvList($('re_block').value)},
+    quiet:{afterReplyMinutes:Math.max(0,+$('re_qafter').value||0),manualMinutes:Math.max(1,+$('re_qman').value||10)},
+    channelPoints:{enabled:$('re_cpOn').checked,pointsToken:$('re_token').value.trim().replace(/^oauth:/i,''),pointsRefresh:$('re_refresh').value.trim(),autoFulfill:$('re_fulfil').checked,refundOnFail:$('re_refund').checked,revertMinutes:Math.max(0,+$('re_revert').value||0)},events:{}};
+  for(const [k,,minLabel] of EVDEF){const e={enabled:$(`ev_${k}_on`).checked,bypassQuiet:$(`ev_${k}_bq`).checked,prompt:$(`ev_${k}_prompt`).value.trim()};if(minLabel)e.min=Math.max(0,+$(`ev_${k}_min`).value||0);out.events[k]=e}
+  CFG=await post('/api/config',out);if(!silent)toast('Saved');return CFG;
+}
+const sndName=u=>u?decodeURIComponent(u.split('/').pop()).replace(/-\d{10,}(?=\.\w+$)/,''):'';
+async function uploadSound(file){
+  const r=await fetch('/api/sound?name='+encodeURIComponent(file.name),{method:'POST',headers:{'content-type':file.type||'application/octet-stream'},body:file});return r.json();
+}
+function renderRewards(){
+  const list=(CFG.channelPoints&&CFG.channelPoints.rewards)||[],box=$('reRewards'),dv=(CFG.popup||{}).volume??80;
+  box.innerHTML=list.length?list.map((r,i)=>`<div class="rw" data-i="${i}">
+    <div class="rwh"><b>${esc(r.title)}</b><div class="hint" style="margin:0">${r.cost?r.cost+' points':'linked reward'}${r.managed?', made by Chat Buddy':''}</div></div>
+    <select class="rwType">${[['talk','Talk to the co-host'],['note','Add a note about the viewer'],['wheel','Spin a wheel'],['personality','Switch the personality']].map(([v,t])=>`<option value="${v}"${(r.type||'talk')===v?' selected':''}>${t}</option>`).join('')}</select>
+    <select class="rwPers persSel" style="${r.type==='personality'?'':'display:none'}">${persOpts()}</select><select class="rwWheel whSel" style="${r.type==='wheel'?'':'display:none'}">${whOpts()}</select>
+    <button class="btn alt sm rwTest" type="button">Test redemption</button><button class="btn alt sm rwRemove" type="button">Unlink</button>${r.managed?'<button class="btn del sm rwDel" type="button">Delete on Twitch</button>':''}
+    <div class="more"><label class="chk" style="margin:0"><input type="checkbox" class="rwPop"${r.popup!==false?' checked':''}> <span>Pop-up</span></label>
+      <span class="hint rwSn" style="margin:0">Sound: ${r.sound?esc(sndName(r.sound)):'default chime'}</span>
+      <input type="file" class="rwFile" accept="audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg" hidden><button class="btn alt sm rwUp" type="button">Choose sound</button>${r.sound?'<button class="btn alt sm rwNoSnd" type="button">Use default</button>':''}
+      <label style="margin:0">Volume</label><input type="range" class="rwVol" min="0" max="100" value="${r.soundVolume??dv}" style="width:120px" aria-label="Sound volume"><button class="btn alt sm rwPrev" type="button">Test pop-up</button></div></div>`).join('')
+    :'<p class="hint">No rewards yet. Create one below, or link one you already have.</p>';
+  box.querySelectorAll('.rw').forEach(row=>{
+    const i=+row.dataset.i,r=list[i],sel=row.querySelector('.rwPers'),wsel=row.querySelector('.rwWheel');if(r.personality&&S.personalities[r.personality])sel.value=r.personality;if(r.wheel)wsel.value=r.wheel;
+    const body=extra=>Object.assign({index:i,type:row.querySelector('.rwType').value,personality:sel.value,wheel:wsel.value,popup:row.querySelector('.rwPop').checked,sound:r.sound||'',soundVolume:+row.querySelector('.rwVol').value},extra);
+    const upd=extra=>rewardAct('update',body(extra));
+    row.querySelector('.rwType').onchange=()=>upd();sel.onchange=()=>upd();wsel.onchange=()=>upd();row.querySelector('.rwPop').onchange=()=>upd();row.querySelector('.rwVol').onchange=()=>upd();
+    row.querySelector('.rwUp').onclick=()=>row.querySelector('.rwFile').click();
+    row.querySelector('.rwFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const j=await uploadSound(f);if(j.error){toast(j.error);return}upd({sound:j.url});toast('Sound added')};
+    const ns=row.querySelector('.rwNoSnd');if(ns)ns.onclick=()=>upd({sound:''});
+    row.querySelector('.rwPrev').onclick=()=>post('/api/popup/test',{index:i});
+    row.querySelector('.rwTest').onclick=async()=>{await saveRE(true);const j=await post('/api/rewards/test',{index:i});toast(j.error||'Test sent. Watch OBS and the Activity log on the Console page.')};
+    row.querySelector('.rwRemove').onclick=()=>rewardAct('remove',{index:i,deleteOnTwitch:false},'Unlinked.');
+    const d=row.querySelector('.rwDel');if(d)d.onclick=()=>{if(confirm('Delete "'+r.title+'" from Twitch? Viewers will no longer see it.'))rewardAct('remove',{index:i,deleteOnTwitch:true},'Deleted on Twitch.')};
+  });
+}
+async function rewardAct(act,body,okMsg){
+  const st=$('reStatus');st.textContent='Working...';
+  try{
+    await saveRE(true);const j=await post('/api/rewards/'+act,body||{});
+    if(j.error){st.textContent='Problem: '+j.error;renderRewards();return null}
+    CFG.channelPoints.rewards=j.rewards||CFG.channelPoints.rewards;renderRewards();st.textContent=okMsg||'';return j;
+  }catch(e){st.textContent='Problem: '+e.message;return null}
+}
+async function reRefresh(){try{const j=await fetch('/api/rewards').then(r=>r.json());CFG.channelPoints.rewards=j.rewards;fillPers();renderRewards()}catch{}}
+function wireRE(){
+  $('saveRE').onclick=()=>saveRE(false);
+  $('rc_type').onchange=()=>{$('rc_persW').style.display=$('rc_type').value==='personality'?'':'none';$('rc_wheelW').style.display=$('rc_type').value==='wheel'?'':'none'};
+  $('rl_type').onchange=()=>{$('rl_persW').style.display=$('rl_type').value==='personality'?'':'none';$('rl_wheelW').style.display=$('rl_type').value==='wheel'?'':'none'};
+  $('rcCreate').onclick=async()=>{
+    const j=await rewardAct('create',{title:$('rc_title').value,cost:+$('rc_cost').value,type:$('rc_type').value,personality:$('rc_pers').value,wheel:$('rc_wheel').value,prompt:$('rc_prompt').value,cooldown:+$('rc_cd').value||0,userInput:true},'Created on Twitch. Turn on channel point rewards above and save if it is off.');
+    if(j)$('rc_title').value='';
+  };
+  $('rlLoad').onclick=async()=>{
+    const st=$('reStatus');st.textContent='Loading your rewards...';
+    try{
+      await saveRE(true);const j=await post('/api/rewards/twitch-list');
+      if(j.error){st.textContent='Problem: '+j.error;return}
+      const linked=new Set(CFG.channelPoints.rewards.map(r=>r.id)),free=j.rewards.filter(r=>!linked.has(r.id));
+      RL=free;$('rl_pick').innerHTML=free.map((r,i)=>`<option value="${i}">${esc(r.title)} (${r.cost} points)${r.manageable?'':' - made elsewhere'}</option>`).join('');
+      $('rlPanel').style.display=free.length?'':'none';st.textContent=free.length?'Pick one to link.':'Every reward you have is already linked.';
+    }catch(e){st.textContent='Problem: '+e.message}
+  };
+  $('rlLink').onclick=async()=>{const r=RL[+$('rl_pick').value];if(!r)return;const j=await rewardAct('link',{id:r.id,title:r.title,cost:r.cost,manageable:r.manageable,type:$('rl_type').value,personality:$('rl_pers').value,wheel:$('rl_wheel').value},'Linked.');if(j)$('rlPanel').style.display='none'};
+  $('reCheck').onclick=async()=>{
+    const tok=$('re_token').value.trim()||CFG.twitch.oauth||'',t=$('reTok');
+    if(!tok){t.textContent='Paste a token first.';return}
+    const j=await post('/api/twitch/validate',{token:tok});
+    if(!j.ok){t.textContent='That token did not work: '+j.error;return}
+    const has=s=>j.scopes.includes(s),yn=v=>v?'yes':'no';
+    t.innerHTML=`Connected as <b>${esc(j.login)}</b>. React to rewards: <b>${yn(has('channel:read:redemptions')||has('channel:manage:redemptions'))}</b>. Create rewards: <b>${yn(has('channel:manage:redemptions'))}</b>. Followers: <b>${yn(has('moderator:read:followers'))}</b>. Hype trains: <b>${yn(has('channel:read:hype_train'))}</b>. Polls: <b>${yn(has('channel:read:polls'))}</b>. Predictions: <b>${yn(has('channel:read:predictions'))}</b>.`;
+  };
+  $('reQon').onclick=async()=>{const j=await post('/api/quiet',{minutes:Math.max(1,+$('re_qman').value||10)});S.quietUntil=j.quietUntil;updateQuiet()};
+  $('reQoff').onclick=async()=>{const j=await post('/api/quiet',{minutes:0});S.quietUntil=j.quietUntil;updateQuiet()};
+}
+let RL=[];
+function updateQuiet(){
+  const left=Math.max(0,((S&&S.quietUntil)||0)-Date.now()),m=Math.floor(left/60000),s=String(Math.floor(left%60000/1000)).padStart(2,'0'),t=left?`${m}:${s}`:'';
+  const chip=$('quietChip');chip.style.display=left?'':'none';chip.textContent=left?`Quiet mode ${t}`:'';
+  const q=$('quietLeft');if(q)q.textContent=left?`Quiet mode is on: ${t} left.`:'Quiet mode is off.';
+}
+setInterval(updateQuiet,1000);
+
+// overlay layout editor
+const DEFLAY={avatar:{x:1.3,y:64.5,h:33.3},bubble:{x:13,y:66,w:26,fs:2.7},popup:{x:30,y:5,w:40,fs:3}},DEFWHEEL={x:30,y:10,w:40};
+let LY={id:null,l:null},lyTimer=null,lyDrag=null;
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,v)),r1=v=>Math.round(v*10)/10;
+const lyFace=c=>`<svg viewBox="0 0 200 200"><circle cx="100" cy="104" r="84" fill="${c}"/><ellipse cx="70" cy="86" rx="13" ry="16" fill="#fff"/><ellipse cx="130" cy="86" rx="13" ry="16" fill="#fff"/><circle cx="73" cy="89" r="7" fill="#1b1b24"/><circle cx="127" cy="89" r="7" fill="#1b1b24"/><ellipse cx="100" cy="136" rx="22" ry="12" fill="#1b1b24"/></svg>`;
+const lyLayoutOf=id=>{const l=(S.personalities[id]||{}).layout||{};return{avatar:Object.assign({},DEFLAY.avatar,l.avatar),bubble:Object.assign({},DEFLAY.bubble,l.bubble),popup:Object.assign({},DEFLAY.popup,l.popup),wheel:Object.assign({},DEFWHEEL,(CFG&&CFG.wheelLayout)||{})}};
+const LYIN=[['lyAX','avatar','x'],['lyAY','avatar','y'],['lyAH','avatar','h'],['lyBX','bubble','x'],['lyBY','bubble','y'],['lyBW','bubble','w'],['lyBF','bubble','fs'],['lyPX','popup','x'],['lyPY','popup','y'],['lyPW','popup','w'],['lyPF','popup','fs'],['lyWX','wheel','x'],['lyWY','wheel','y'],['lyWW','wheel','w']];
+function lyOpen(id){
+  LY.id=id;LY.l=lyLayoutOf(id);
+  $('lyPers').innerHTML=Object.entries(S.personalities).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');$('lyPers').value=id;
+  const p=S.personalities[id];
+  $('lyAvatar').innerHTML=(p.avatar&&p.avatar.idle?`<img src="${p.avatar.idle}" alt="">`:lyFace(p.color))+['nw','ne','sw','se'].map(c=>`<span class="lyh" data-h="avatar" data-c="${c}"></span>`).join('');
+  const asp=localStorage.getItem('lyAspect')||'16/9';$('lyAspect').value=asp;$('lyStage').style.aspectRatio=asp;
+  lyRender();
+}
+function lyRender(){
+  const st=$('lyStage'),a=LY.l.avatar,b=LY.l.bubble,q=LY.l.popup,p=S.personalities[LY.id],P=(CFG&&CFG.popup)||{};
+  for(const [k,v] of [['ax',a.x],['ay',a.y],['ah',a.h],['bx',b.x],['by',b.y],['bw',b.w],['bfs',b.fs],['px',q.x],['py',q.y],['pw',q.w],['pfs',q.fs],['wx',LY.l.wheel.x],['wy',LY.l.wheel.y],['ww',LY.l.wheel.w]])st.style.setProperty('--'+k,v);
+  st.style.setProperty('--c',p.color);st.style.setProperty('--pbg',P.bg||'#fff');st.style.setProperty('--ptx',P.textColor||'#1b1b24');st.style.setProperty('--pac',P.accent||p.color);
+  {const w0=((CFG&&CFG.wheels)||[])[0],cols=w0?w0.segments.filter(s=>+s.weight>0).map((s,k)=>s.color||'#888'):['#e5484d','#f5a524','#3ddc97','#4da3ff'];let acc=0;const tot=w0?w0.segments.filter(s=>+s.weight>0).reduce((a,s)=>a+ +s.weight,0)||1:cols.length;const stops=w0?w0.segments.filter(s=>+s.weight>0).map((s,k)=>{const a0=acc/tot*100;acc+=+s.weight;return `${cols[k]} ${a0}% ${acc/tot*100}%`}):cols.map((c,k)=>`${c} ${k*25}% ${(k+1)*25}%`);$('lyWheel').style.background=`conic-gradient(${stops.join(',')})`}
+  $('lyPopup').style.display=P.enabled===false?'none':'';$('lyPi').textContent=P.icon||'';$('lyPi').style.display=P.icon?'':'none';
+  $('lyPt').textContent=String(P.text||'{user} redeemed {reward}').replace(/\{user\}/g,'Viewer').replace(/\{reward\}/g,'Hydrate').replace(/\{input\}/g,'');
+  $('lyPm').textContent=P.showInput?'A message from the viewer':'';$('lyPm').style.display=P.showInput?'':'none';
+  for(const [id,g,k] of LYIN){const el=$(id);if(document.activeElement!==el)el.value=LY.l[g][k]}
+}
+function lySave(){
+  clearTimeout(lyTimer);
+  lyTimer=setTimeout(async()=>{
+    const id=LY.id,pl=JSON.parse(JSON.stringify(LY.l));delete pl.wheel;const data=Object.assign({},S.personalities[id],{layout:pl});
+    S=await post('/api/personality/save',{id,data});CFG=await post('/api/config',{wheelLayout:LY.l.wheel});
+  },300);
+}
+for(const [id,g,k] of LYIN)$(id).oninput=()=>{const v=parseFloat($(id).value);if(isNaN(v))return;LY.l[g][k]=v;lyRender();lySave()};
+$('lyPers').onchange=()=>lyOpen($('lyPers').value);
+$('lyAspect').onchange=()=>{localStorage.setItem('lyAspect',$('lyAspect').value);$('lyStage').style.aspectRatio=$('lyAspect').value};
+$('lyReset').onclick=()=>{LY.l=JSON.parse(JSON.stringify(DEFLAY));LY.l.wheel=Object.assign({},DEFWHEEL);lyRender();lySave()};
+$('lyAll').onclick=async()=>{
+  for(const id of Object.keys(S.personalities)){const pl=JSON.parse(JSON.stringify(LY.l));delete pl.wheel;const data=Object.assign({},S.personalities[id],{layout:pl});S=await post('/api/personality/save',{id,data})}
+  toast('Layout copied to every personality');
+};
+const lyAvW=()=>$('lyAvatar').offsetWidth/$('lyStage').clientWidth*100;
+$('lyBL').onclick=()=>{const a=LY.l.avatar;a.x=1.5;a.y=r1(100-a.h-2);lyRender();lySave()};
+$('lyBC').onclick=()=>{const a=LY.l.avatar;a.x=r1((100-lyAvW())/2);a.y=r1(100-a.h-2);lyRender();lySave()};
+$('lyBR').onclick=()=>{const a=LY.l.avatar;a.x=r1(100-lyAvW()-1.5);a.y=r1(100-a.h-2);lyRender();lySave()};
+$('lyNext').onclick=()=>{
+  const a=LY.l.avatar,b=LY.l.bubble,w=lyAvW(),right=a.x+w+1.5;
+  b.x=r1(right+b.w<=100?right:Math.max(0,a.x-b.w-1.5));b.y=r1(a.y+2);lyRender();lySave();
+};
+const lySnapOn=()=>$('lySnap').checked,lyGridV=()=>parseFloat($('lyGrid').value)||5;
+function lyGridApply(){const s=$('lyStage');s.classList.toggle('grid',lySnapOn());s.style.setProperty('--gs',lyGridV())}
+$('lySnap').checked=localStorage.getItem('lySnap')==='1';$('lyGrid').value=localStorage.getItem('lyGrid')||'5';lyGridApply();
+$('lySnap').onchange=$('lyGrid').onchange=()=>{localStorage.setItem('lySnap',lySnapOn()?'1':'0');localStorage.setItem('lyGrid',$('lyGrid').value);lyGridApply()};
+const snapV=(v,alt)=>lySnapOn()&&!alt?Math.round(v/lyGridV())*lyGridV():v;
+$('lyStage').addEventListener('pointerdown',e=>{
+  const el=e.target.closest('#lyAvatar,#lyBubble,#lyPopup,#lyWheel');if(!el)return;
+  const grp=el.id==='lyAvatar'?'avatar':el.id==='lyPopup'?'popup':el.id==='lyWheel'?'wheel':'bubble',R=$('lyStage').getBoundingClientRect(),er=el.getBoundingClientRect(),hd=e.target.closest('.lyh');
+  lyDrag={grp,corner:hd?hd.dataset.c:'',sx:e.clientX,sy:e.clientY,r:R,start:Object.assign({},LY.l[grp]),box:{l:er.left-R.left,t:er.top-R.top,w:er.width,h:er.height}};
+  $('lyStage').setPointerCapture(e.pointerId);e.preventDefault();
+});
+$('lyStage').addEventListener('pointermove',e=>{
+  if(!lyDrag)return;const d=lyDrag,g=LY.l[d.grp],W=d.r.width,Hh=d.r.height,dx=e.clientX-d.sx,dy=e.clientY-d.sy,alt=e.altKey;
+  if(!d.corner){g.x=r1(snapV(clampN(d.start.x+dx/W*100,-40,100),alt));g.y=r1(snapV(clampN(d.start.y+dy/Hh*100,-40,100),alt));lyRender();return}
+  const sxn=d.corner.includes('e')?1:-1,syn=d.corner.includes('s')?1:-1,b=d.box,lock=d.grp==='avatar'||d.grp==='wheel',asp=b.w/b.h;
+  let nw=b.w+sxn*dx,vert=false;
+  if(lock){const nh=b.h+syn*dy;if(Math.abs(nh*asp-b.w)>Math.abs(nw-b.w)&&Math.abs(syn*dy)>Math.abs(sxn*dx)){nw=nh*asp;vert=true}}
+  nw=Math.max(W*.04,nw);
+  const anchorL=sxn>0?b.l:b.l+b.w;
+  if(vert){   // dragging mostly up/down: snap the top or bottom edge, width follows
+    const anchorT=syn>0?b.t:b.t+b.h;let nh=nw/asp,edgeY=syn>0?anchorT+nh:anchorT-nh;
+    edgeY=snapV(edgeY/Hh*100,alt)/100*Hh;nh=Math.max(Hh*.04,syn>0?edgeY-anchorT:anchorT-edgeY);nw=nh*asp;
+  }else{
+    let edge=sxn>0?anchorL+nw:anchorL-nw;
+    edge=snapV(edge/W*100,alt)/100*W;nw=Math.max(W*.04,sxn>0?edge-anchorL:anchorL-edge);
+  }
+  const left=sxn>0?anchorL:anchorL-nw,nh2=lock?nw/asp:b.h,top=syn>0?b.t:b.t+b.h-nh2;
+  if(d.grp==='avatar'){g.h=r1(clampN(nh2/Hh*100,5,100));g.x=r1(left/W*100);g.y=r1(top/Hh*100)}
+  else if(d.grp==='wheel'){g.w=r1(clampN(nw/W*100,4,100));g.x=r1(left/W*100);g.y=r1(top/Hh*100)}
+  else{g.w=r1(clampN(nw/W*100,8,95));g.x=r1(left/W*100)}
+  lyRender();
+});
+$('lyStage').addEventListener('pointerup',()=>{if(lyDrag){lyDrag=null;lySave()}});
+
+// avatar picker + mouth placement
+let BUILTIN=[],avatarMode=null,mtTimer=null;
+const avatarKind=a=>{if(!a||!a.idle)return '';const b=BUILTIN.find(x=>x.file===a.idle);return b?'b:'+b.id:'custom'};
+function fillAvatarSelect(){
+  $('pAvatar').innerHTML='<option value="">Built-in round face</option>'+BUILTIN.map(b=>`<option value="b:${b.id}">${b.name}</option>`).join('')+'<option value="custom">My own image</option>';
+  if(draft)refreshAvatarUI();
+}
+function refreshAvatarUI(){
+  if(!draft)return;
+  const a=draft.avatar,kind=avatarMode!==null?avatarMode:avatarKind(a);
+  if([...$('pAvatar').options].some(o=>o.value===kind))$('pAvatar').value=kind;
+  $('avCustom').style.display=kind==='custom'?'':'none';
+  $('mouthTool').style.display=a.idle?'':'none';
+  mouthUI();
+}
+let MZ=1;
+function mouthUI(){
+  const a=draft.avatar,m=a.mouth,box=$('mtMouth'),dot=$('mtDot');clearInterval(mtTimer);
+  if($('mtImg').getAttribute('src')!==a.idle){$('mtImg').src=a.idle||'';MZ=1;$('mtView').scrollLeft=0;$('mtView').scrollTop=0}
+  $('mtBox').style.setProperty('--z',MZ);$('mtZoom').value=MZ;$('mzV').textContent=MZ;
+  if(m){
+    box.style.cssText=`left:${m.x}%;top:${m.y}%;width:${m.w}%;aspect-ratio:1/${m.r||.5};--rot:${m.rot||0}deg;opacity:.6;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scaleY(.7)`;
+    dot.style.cssText=`display:block;left:${m.x}%;top:${m.y}%`;
+    $('mtW').value=m.w;$('mwV').textContent=m.w;$('mtR').value=m.r||.5;$('mrV').textContent=m.r||.5;$('mtRot').value=m.rot||0;$('mrotV').textContent=m.rot||0;
+  }else{box.style.cssText='opacity:0';dot.style.cssText='display:none';$('mtW').value=12;$('mwV').textContent=12;$('mtR').value=.5;$('mrV').textContent=.5;$('mtRot').value=0;$('mrotV').textContent=0}
+}
+// zoom: keep the picture point (fx,fy as fractions) under the viewport spot (vx,vy)
+function mtZoomTo(z,fx,fy,vx,vy){
+  const v=$('mtView'),img=$('mtImg');MZ=Math.max(1,Math.min(10,Math.round(z*100)/100));
+  $('mtBox').style.setProperty('--z',MZ);$('mtZoom').value=MZ;$('mzV').textContent=MZ;
+  v.scrollLeft=fx*img.offsetWidth-vx;v.scrollTop=fy*img.offsetHeight-vy;
+}
+function mtCentre(){ // picture fractions currently at the middle of the view
+  const v=$('mtView'),img=$('mtImg');
+  return{fx:Math.min(1,(v.scrollLeft+v.clientWidth/2)/img.offsetWidth),fy:Math.min(1,(v.scrollTop+v.clientHeight/2)/img.offsetHeight),vx:v.clientWidth/2,vy:v.clientHeight/2};
+}
+const mtStep=d=>{const c=mtCentre();mtZoomTo(MZ+d,c.fx,c.fy,c.vx,c.vy)};
+$('mtZoom').oninput=()=>{const c=mtCentre();mtZoomTo(+$('mtZoom').value,c.fx,c.fy,c.vx,c.vy)};
+$('mtZin').onclick=()=>mtStep(1);$('mtZout').onclick=()=>mtStep(-1);
+$('mtZfit').onclick=()=>mtZoomTo(1,0,0,0,0);
+$('mtZface').onclick=()=>{const m=draft.avatar.mouth,v=$('mtView');mtZoomTo(4,m?m.x/100:.5,m?m.y/100:.14,v.clientWidth/2,v.clientHeight/2)};
+$('mtView').addEventListener('wheel',e=>{
+  if(!e.ctrlKey)return;e.preventDefault();
+  const img=$('mtImg'),r=img.getBoundingClientRect(),vr=$('mtView').getBoundingClientRect();
+  mtZoomTo(MZ*(e.deltaY<0?1.2:1/1.2),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,e.clientX-vr.left,e.clientY-vr.top);
+},{passive:false});
+// click places the mouth, dragging pans the picture
+let mtPan=null;
+$('mtView').addEventListener('pointerdown',e=>{if(e.button!==0)return;mtPan={x:e.clientX,y:e.clientY,sl:$('mtView').scrollLeft,st:$('mtView').scrollTop,moved:false};$('mtView').setPointerCapture(e.pointerId)});
+$('mtView').addEventListener('pointermove',e=>{
+  if(!mtPan)return;const dx=e.clientX-mtPan.x,dy=e.clientY-mtPan.y;
+  if(!mtPan.moved&&Math.hypot(dx,dy)>5)mtPan.moved=true;
+  if(mtPan.moved){$('mtView').scrollLeft=mtPan.sl-dx;$('mtView').scrollTop=mtPan.st-dy;$('mtView').style.cursor='grabbing'}
+});
+$('mtView').addEventListener('pointerup',e=>{
+  const p=mtPan;mtPan=null;$('mtView').style.cursor='';if(!p||p.moved)return;
+  const r=$('mtImg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+  const x=+((e.clientX-r.left)/r.width*100).toFixed(2),y=+((e.clientY-r.top)/r.height*100).toFixed(2);
+  draft.avatar.mouth=Object.assign({w:+$('mtW').value||12,r:.5},draft.avatar.mouth,{x,y});mouthUI();$('mtView').focus({preventScroll:true});
+});
+// nudge with buttons or arrow keys
+function mtNudge(dx,dy){
+  const m=draft.avatar.mouth;if(!m){toast('Click the picture to place the mouth first');return}
+  m.x=+Math.max(0,Math.min(100,m.x+dx)).toFixed(2);m.y=+Math.max(0,Math.min(100,m.y+dy)).toFixed(2);mouthUI();
+}
+for(const [id,dx,dy] of [['mtNL',-1,0],['mtNR',1,0],['mtNU',0,-1],['mtND',0,1]])$(id).onclick=e=>mtNudge(dx*(e.shiftKey?.5:.1),dy*(e.shiftKey?.5:.1));
+$('mtView').addEventListener('keydown',e=>{
+  if((e.key==='['||e.key===']')&&draft.avatar.mouth){e.preventDefault();mtTilt((e.key==='['?-1:1)*(e.shiftKey?5:1),true);return}
+  const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!k||!draft.avatar.mouth)return;
+  e.preventDefault();mtNudge(k[0]*(e.shiftKey?.5:.1),k[1]*(e.shiftKey?.5:.1));
+});
+$('mtR').oninput=()=>{if(!draft.avatar.mouth)return;draft.avatar.mouth.r=+$('mtR').value;mouthUI()};
+function mtTilt(v,rel){const m=draft.avatar.mouth;if(!m){toast('Click the picture to place the mouth first');return}m.rot=Math.max(-90,Math.min(90,Math.round(rel?(m.rot||0)+v:v)));mouthUI()}
+$('mtRot').oninput=()=>mtTilt(+$('mtRot').value,false);
+$('mtRL').onclick=e=>mtTilt(e.shiftKey?-5:-1,true);$('mtRR').onclick=e=>mtTilt(e.shiftKey?5:1,true);$('mtR0').onclick=()=>mtTilt(0,false);
+$('pAvatar').onchange=()=>{
+  const v=$('pAvatar').value;avatarMode=v;
+  if(v==='')draft.avatar={idle:'',talking:'',mouth:null};
+  else if(v.startsWith('b:')){const b=BUILTIN.find(x=>'b:'+x.id===v);draft.avatar={idle:b.file,talking:'',mouth:Object.assign({},b.mouth)}}
+  else if(!draft.avatar.idle||BUILTIN.some(b=>b.file===draft.avatar.idle))draft.avatar={idle:'',talking:'',mouth:null};
+  imgs();
+};
+$('mtW').oninput=()=>{if(!draft.avatar.mouth)return;draft.avatar.mouth.w=+$('mtW').value;mouthUI()};
+$('mtClear').onclick=()=>{draft.avatar.mouth=null;mouthUI()};
+$('mtTest').onclick=()=>{
+  if(!draft.avatar.mouth){toast('Click the picture to place the mouth first');return}
+  clearInterval(mtTimer);let n=0;const box=$('mtMouth');
+  mtTimer=setInterval(()=>{if(++n>22){mouthUI();return}const k=Math.random()<.2?0:.35+Math.random()*.65;box.style.opacity=k?1:0;box.style.transform=`translate(-50%,-50%) rotate(var(--rot,0deg)) scaleY(${k||.02})`},110);
+};
+fetch('/avatars-builtin/avatars.json').then(r=>r.json()).then(j=>{BUILTIN=j;fillAvatarSelect()}).catch(()=>{});
+
+// settings
+const OAV=['alloy','ash','ballad','coral','echo','fable','nova','onyx','sage','shimmer','verse'].map(v=>[v,v[0].toUpperCase()+v.slice(1)]);
+const MODES=[['name','I say the name'],['random','Randomly'],['both','The name or randomly']];
+const FOOT={
+ 'Sound output':'OBS plays sound through the Browser Source (tick Control audio via OBS to put it on a track). This app plays it through this computer, so you hear it without OBS.',
+ 'Overlay':'Where the avatar and speech bubble sit, and how big they are, is set on the Overlay layout tab.',
+ 'Voice chat':'The app must stay open. It listens, turns speech into text with the speech-to-text service above, and replies. To capture Discord, set Discord\'s output device to a virtual audio cable (for example VB-Cable), then choose that cable as the Discord input here. To let people in Discord hear the replies, send them to a second cable and set that cable as Discord\'s microphone.'
+};
+const FIELDS=[
+ ['Chat',[['chatSource','Chat source','select',[['twitch','Twitch (direct)'],['streamerbot','Streamer.bot']]],
+  ['twitch.channel','Twitch channel name','',0,'chatSource=twitch'],['twitch.username','Reply account username (optional)','',0,'chatSource=twitch'],
+  ['twitch.oauth','Reply account chat token (optional)','password',0,'chatSource=twitch'],['twitch.refresh','Chat token refresh token (optional)','password',0,'chatSource=twitch'],['twitch.postReplies','Also post replies in chat','check',0,'chatSource=twitch'],
+  ['streamerbot.host','Streamer.bot address','',0,'chatSource=streamerbot'],['streamerbot.port','Streamer.bot port','number',0,'chatSource=streamerbot']]],
+ ['When to reply',[['trigger.name','Reply when chat says this name'],['trigger.prefix','Or starts with command'],['trigger.respondToMentions','Reply to name mentions','check'],['trigger.cooldownSeconds','Cooldown (seconds)','number'],['ai.maxWords','Max words per reply','number'],['ignoreUsers','Ignore these users (comma separated)','list']]],
+ ['Random chat replies',[['randomReplies.enabled','Sometimes reply to chat without being asked','check'],['randomReplies.chancePercent','Chance per chat message (%)','number',0,'randomReplies.enabled=true'],['randomReplies.minSeconds','Wait at least this many seconds between random replies','number',0,'randomReplies.enabled=true']]],
+ ['AI',[['ai.fallback','Backup AI (used if the main one fails)','select',()=>[['','No backup'],...CAT.ai.map(p=>[p.id,p.name])]]]],
+ ['Voice',[['tts.provider','Voice provider','select','tts'],['tts.fallback','Backup voice (used if the main one fails)','select',()=>[['','No backup'],...CAT.tts.filter(p=>p.id!=='none').map(p=>[p.id,p.name])]],
+  ['tts.windows.defaultVoice','Windows default voice','winvoice',0,'tts.provider=windows'],
+  ['tts.elevenlabs.apiKey','ElevenLabs API key','password',0,'tts.provider=elevenlabs'],['tts.elevenlabs.defaultVoiceId','ElevenLabs default voice','voice',0,'tts.provider=elevenlabs'],
+  ['tts.google.apiKey','Google Cloud TTS API key','password',0,'tts.provider=google'],['tts.google.languageCode','Google language code','',0,'tts.provider=google'],['tts.google.defaultVoice','Google default voice','',0,'tts.provider=google'],
+  ['tts.openai.apiKey','OpenAI API key (empty = reuse your AI key)','password',0,'tts.provider=openai'],['tts.openai.defaultVoice','OpenAI default voice','select',OAV,'tts.provider=openai']]],
+ ['Volume',[['volume.overlay','Stream volume (what OBS plays)','range'],['volume.discord','Discord reply volume','range']]],
+ ['Voice chat',[['listen.sttProvider','Speech-to-text service','select',[['groq','Groq (free tier)'],['openai','OpenAI (paid)']]],['listen.sttKey','Speech-to-text API key (empty = reuse your saved key for that service)','password'],['listen.sensitivity','Mic sensitivity (1 low to 10 high)','number'],['listen.myName','What to call you when you talk',''],
+  ['listen.mic.enabled','Listen to my microphone','check'],['listen.mic.deviceId','Microphone','devin',0,'listen.mic.enabled=true'],['listen.mic.mode','Reply when','select',MODES,'listen.mic.enabled=true'],
+  ['listen.mic.chancePercent','Chance to reply (%)','number',0,'listen.mic.enabled=true&listen.mic.mode=random|both'],['listen.mic.minSeconds','Wait at least this many seconds between random replies','number',0,'listen.mic.enabled=true&listen.mic.mode=random|both'],
+  ['listen.discord.enabled','Listen to Discord voice','check'],['listen.discord.deviceId','Discord audio input (the device carrying Discord\'s sound)','devin',0,'listen.discord.enabled=true'],['listen.discord.mode','Reply when','select',MODES,'listen.discord.enabled=true'],
+  ['listen.discord.chancePercent','Chance to reply (%)','number',0,'listen.discord.enabled=true&listen.discord.mode=random|both'],['listen.discord.minSeconds','Wait at least this many seconds between random replies','number',0,'listen.discord.enabled=true&listen.discord.mode=random|both'],
+  ['listen.discord.outputDeviceId','Play Discord replies on this output','devout',0,'listen.discord.enabled=true'],['listen.discord.alsoOverlay','Also play replies on the stream overlay','check',0,'listen.discord.enabled=true']]],
+ ['Sound output',[['audio.output','Play replies and sounds in','select',[['obs','OBS (the overlay browser source)'],['app','This app, on this computer'],['both','Both']]],['audio.deviceId','Output device for the app','devout']]],
+ ['Overlay',[['overlay.idleMotion','Gentle breathing motion while idle','check'],['overlay.hideWhenIdle','Hide the avatar when it is not speaking','check'],['overlay.hideDelaySeconds','Hide this many seconds after it finishes (0 = straight away)','number',0,'overlay.hideWhenIdle=true']]],
+ ['Advanced',[['ai.historyLength','Messages remembered','number'],['tts.elevenlabs.model','ElevenLabs model','',0,'tts.provider=elevenlabs'],['tts.openai.model','OpenAI voice model','',0,'tts.provider=openai'],['port','Port (restart the app after changing)','number']]]
+];
+const getP=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o);
+const setP=(o,p,v)=>{const ks=p.split('.');ks.slice(0,-1).forEach(k=>o=o[k]=o[k]||{});o[ks.pop()]=v};
+// price-tagged dropdowns
+let CAT=null,AIST={},aiCur='';
+const tierHtml=t=>!t?'':`<span class="tier ${t==='free'?'t-free':'t-'+t.length}">${t==='free'?'(FREE)':'('+t+')'}</span>`;
+const provOpts=(list,v)=>list.map(p=>`<option value="${p.id}" data-tier="${p.tier||''}"${p.id===v?' selected':''}>${p.name}</option>`).join('');
+function splitModel(prov,m){return prov.models.some(x=>x.id===m)?{sel:m,custom:''}:{sel:'__custom',custom:m||''}}
+function modelOpts(prov,sel){return prov.models.map(m=>`<option value="${m.id}" data-tier="${m.tier||''}"${m.id===sel?' selected':''}>${m.name}</option>`).join('')+`<option value="__custom"${sel==='__custom'?' selected':''}>Other (type a model name)</option>`}
+function enhanceSelect(sel){
+  if(sel._sync){sel._sync();return}
+  sel.style.display='none';
+  const dd=document.createElement('div');dd.className='dd';
+  const btn=document.createElement('button');btn.type='button';btn.className='dd-btn';btn.setAttribute('aria-haspopup','listbox');
+  const lab=document.querySelector(`label[for="${sel.id}"]`);if(lab)btn.setAttribute('aria-label',lab.textContent.trim());
+  const list=document.createElement('div');list.className='dd-list';list.setAttribute('role','listbox');
+  dd.append(btn,list);sel.after(dd);
+  const optHtml=o=>o.textContent.replace(/</g,'&lt;')+tierHtml(o.dataset.tier);
+  function render(){
+    const cur=sel.selectedOptions[0];
+    btn.innerHTML=`<span>${cur?optHtml(cur):''}</span><span aria-hidden="true">&#9662;</span>`;
+    list.innerHTML='';
+    [...sel.options].forEach((o,i)=>{const d=document.createElement('div');d.className='dd-opt';d.setAttribute('role','option');d.setAttribute('aria-selected',o.selected);d.innerHTML=optHtml(o);d.onclick=()=>pick(i);list.appendChild(d)});
+  }
+  function pick(i){sel.selectedIndex=i;render();dd.classList.remove('open');sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}
+  btn.onclick=()=>dd.classList.toggle('open');
+  btn.onkeydown=e=>{
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();pick(Math.min(sel.options.length-1,Math.max(0,sel.selectedIndex+(e.key==='ArrowDown'?1:-1))));btn.focus()}
+    else if(e.key==='Escape')dd.classList.remove('open');
+  };
+  sel._sync=render;render();
+}
+const enhanceAll=root=>root.querySelectorAll('select[data-tiered]').forEach(enhanceSelect);
+document.addEventListener('click',e=>document.querySelectorAll('.dd.open').forEach(d=>{if(!d.contains(e.target))d.classList.remove('open')}));
+
+function renderAI(g){
+  AIST=JSON.parse(JSON.stringify(CFG.ai.providers||{}));aiCur=CFG.ai.provider;
+  g.insertAdjacentHTML('beforeend',
+   R('<label for="s_ai_provider">AI provider <a class="keylink" id="aiLink" target="_blank"></a></label>',`<select id="s_ai_provider" data-tiered>${provOpts(CAT.ai,aiCur)}</select><div class="hint" id="aiNote"></div>`,'Price tags are rough: (FREE), ($) cheap, ($$) mid-range, ($$$) expensive. Prices change, so check your provider.')+
+   R('<label for="s_ai_key">API key</label>','<input id="s_ai_key" type="password" autocomplete="off">',null,null,'aiKeyW')+
+   R('<label for="s_ai_base">Base URL</label>','<input id="s_ai_base" placeholder="http://localhost:1234/v1">',null,null,'aiBaseW')+
+   R('<label for="s_ai_model">Model</label>','<select id="s_ai_model" data-tiered></select><input id="s_ai_modelC" placeholder="Type the model name">'));
+  loadAI(aiCur);
+  $('s_ai_provider').addEventListener('change',()=>{storeAI(aiCur);aiCur=$('s_ai_provider').value;loadAI(aiCur)});
+  $('s_ai_model').addEventListener('change',showModelC);
+}
+function showModelC(){const p=CAT.ai.find(x=>x.id===aiCur);$('s_ai_modelC').style.display=($('s_ai_model').value==='__custom'||!p.models.length)?'':'none'}
+function loadAI(id){
+  const prov=CAT.ai.find(p=>p.id===id),st=AIST[id]||{};
+  const sm=splitModel(prov,st.model||(prov.models[0]||{}).id||'');
+  $('s_ai_key').value=st.apiKey||'';$('aiKeyW').style.display=prov.needsKey===false?'none':'';
+  $('s_ai_base').value=st.baseUrl||'';$('aiBaseW').style.display=id==='custom'?'':'none';
+  const sel=$('s_ai_model');sel.innerHTML=modelOpts(prov,sm.sel);enhanceSelect(sel);
+  sel.nextElementSibling.style.display=prov.models.length?'':'none';
+  $('s_ai_modelC').value=sm.custom;showModelC();
+}
+function storeAI(id){
+  const prov=CAT.ai.find(p=>p.id===id),sel=$('s_ai_model');
+  const model=(sel.value==='__custom'||!prov.models.length)?$('s_ai_modelC').value.trim():sel.value;
+  AIST[id]=Object.assign({},AIST[id],{apiKey:$('s_ai_key').value.trim(),model});
+  if(id==='custom')AIST[id].baseUrl=$('s_ai_base').value.trim();
+}
+function updateLinks(){
+  for(const [s,l,list,n] of [['s_ai_provider','aiLink',CAT.ai,'aiNote'],['s_tts_provider','ttsLink',CAT.tts,'ttsNote']]){
+    const sel=$(s),a=$(l);if(!sel||!a)continue;
+    const p=list.find(x=>x.id===sel.value);
+    a.style.display=p&&p.keyUrl?'':'none';if(p&&p.keyUrl){a.href=p.keyUrl;a.textContent=p.linkText}
+    if($(n))$(n).textContent=p?p.note||'':'';
+  }
+}
+const PANES=[['chat','Chat'],['reply','Replies'],['ai','AI'],['voice','Voice'],['listen','Listening'],['overlay','Overlay'],['adv','Advanced']];
+const GROUPPANE={'Chat':'chat','When to reply':'reply','Random chat replies':'reply','AI':'ai','Voice':'voice','Volume':'voice','Voice chat':'listen','Overlay':'overlay','Sound output':'voice','Advanced':'adv'};
+function renderSettings(){
+  const f=$('settingsForm');f.innerHTML='';
+  const panes={};for(const [id] of PANES){const d=document.createElement('div');d.className='subpane';d.dataset.sub=id;f.appendChild(d);panes[id]=d}
+  for(const [title,fields] of FIELDS){
+    const box=document.createElement('div');box.className='sheet';box.innerHTML=`<h2>${title}</h2>`;
+    panes[GROUPPANE[title]].appendChild(box);
+    const g=document.createElement('div');box.appendChild(g);
+    if(title==='AI')renderAI(g);
+    for(const [path,label,type,opts,dep] of fields){
+      const id='s_'+path.replace(/\./g,'_');let v=getP(CFG,path),h;
+      if(type==='select'&&opts==='tts')h=`<select id="${id}" data-tiered>${provOpts(CAT.tts,v)}</select>`;
+      else if(type==='select'){const o=typeof opts==='function'?opts():opts;h=`<select id="${id}">${o.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select>`}
+      else if(type==='range')h=`<input id="${id}" type="range" min="0" max="100" value="${v??100}">`;
+      else if(type==='winvoice')h=`<select id="${id}"></select>`;
+      else if(type==='devin'||type==='devout')h=`<select id="${id}" data-dev="${type==='devin'?'in':'out'}" data-cur="${v||''}"></select>`;
+      else if(type==='voice')h=`<select id="${id}"></select>`;
+      else if(type==='check')h=`<input id="${id}" type="checkbox"${v?' checked':''}>`;
+      else if(type==='list')h=`<input id="${id}" value="${esc((v||[]).join(', '))}">`;
+      else h=`<input id="${id}" type="${type||'text'}" value="${esc(v)}">`;
+      g.insertAdjacentHTML('beforeend',R(type==='range'?`<label for="${id}">${label}: <span id="${id}_v"></span>%</label>`:`<label for="${id}">${label}</label>`,h,null,dep));
+    }
+    if(FOOT[title])box.insertAdjacentHTML('beforeend',`<p class="hint">${FOOT[title]}</p>`);
+  }
+  const dv=$('s_tts_elevenlabs_defaultVoiceId');setVoiceSel(dv,CFG.tts.elevenlabs.defaultVoiceId);
+  dv.parentElement.insertAdjacentHTML('beforeend','<div class="row"><button class="btn alt sm" id="loadV" type="button">Load my voices</button></div>');
+  $('loadV').onclick=()=>loadVoices($('s_tts_elevenlabs_apiKey').value,$('loadV'));
+  $('s_twitch_oauth').parentElement.insertAdjacentHTML('beforeend','<a class="hint" href="https://twitchtokengenerator.com" target="_blank">Get a token (choose Bot Chat Token)</a>');
+  const tp=$('s_tts_provider');
+  document.querySelector('label[for="s_tts_provider"]').insertAdjacentHTML('beforeend','<a class="keylink" id="ttsLink" target="_blank"></a>');
+  tp.parentElement.insertAdjacentHTML('beforeend','<div class="hint" id="ttsNote"></div><div class="row"><button class="btn alt sm" id="testDefV" type="button">Test default voice</button><span class="hint" style="margin:0">Uses your saved settings, so press Save first.</span></div>');
+  $('testDefV').onclick=()=>testVoice({},$('testDefV'));
+  setSel($('s_tts_windows_defaultVoice'),CFG.tts.windows.defaultVoice,'Saved voice');
+  $('s_listen_discord_outputDeviceId').parentElement.insertAdjacentHTML('beforeend','<div class="row"><button class="btn alt sm" id="refDev" type="button">Refresh devices</button></div>');
+  $('refDev').onclick=()=>fillDeviceSelects(true);
+  renderTTSX();
+  enhanceAll(f);fillVoiceSelects();fillWinVoices();fillDeviceSelects(false);wireRanges();applyDeps();updateLinks();
+  subnav(f,PANES,'settings');
+}
+function applyDeps(){
+  document.querySelectorAll('[data-dep]').forEach(d=>{
+    const ok=d.dataset.dep.split('&').every(c=>{
+      const [p,v]=c.split('=');const el=$('s_'+p.replace(/\./g,'_'));
+      const cur=el?(el.type==='checkbox'?String(el.checked):el.value):null;
+      return cur!==null&&v.split('|').includes(cur);
+    });
+    d.style.display=ok?'':'none';
+  });
+}
+$('settingsForm').addEventListener('input',applyDeps);
+$('settingsForm').addEventListener('change',e=>{updateLinks();if(e.target.dataset&&e.target.dataset.dev)e.target.dataset.cur=e.target.value;if(/^s_listen_(mic|discord)_enabled$/.test(e.target.id)&&e.target.checked)fillDeviceSelects(true)});
+$('saveS').onclick=async()=>{
+  const out={};
+  for(const [title,fields] of FIELDS)for(const [path,,type] of fields){
+    const el=$('s_'+path.replace(/\./g,'_'));if(!el)continue;let v=el.value;
+    if(type==='check')v=el.checked;else if(type==='number'||type==='range')v=Number(v);else if(type==='list')v=v.split(',').map(s=>s.trim()).filter(Boolean);
+    setP(out,path,v);
+  }
+  storeAI(aiCur);storeTTSX(ttsxCur);
+  out.ai=Object.assign(out.ai||{},{provider:$('s_ai_provider').value,providers:AIST});
+  out.tts=Object.assign(out.tts||{},{providers:TTST});
+  CFG=await post('/api/config',out);toast('Settings saved');poll();startListeners();
+};
+
+// ElevenLabs voices
+let VOICES=[];
+function setVoiceSel(el,val){
+  if(!el)return;
+  if(val&&![...el.options].some(o=>o.value===val))el.add(new Option('Saved voice ('+val.slice(0,6)+'...)',val));
+  el.value=val||'';
+}
+function fillVoiceSelects(){
+  document.querySelectorAll('#pEleven,#s_tts_elevenlabs_defaultVoiceId,#w_voice').forEach(el=>{
+    const cur=el.value,isP=el.id==='pEleven';
+    el.innerHTML='';if(isP)el.add(new Option('Use default voice',''));
+    VOICES.forEach(v=>el.add(new Option(v.name,v.id)));
+    setVoiceSel(el,cur);if(!el.value&&el.options.length)el.selectedIndex=0;
+  });
+}
+async function loadVoices(key,btn){
+  if(btn)btn.textContent='Loading...';
+  const j=await post('/api/elevenlabs/voices',{apiKey:key});
+  if(btn)btn.textContent='Load my voices';
+  if(j.error){toast(j.error);return false}
+  VOICES=j.voices;fillVoiceSelects();toast(VOICES.length+' voices loaded');return true;
+}
+
+// select helpers, Windows voices, audio devices
+function setSel(el,val,label){
+  if(!el)return;
+  if(val&&![...el.options].some(o=>o.value===val))el.add(new Option(label+' ('+String(val).slice(0,8)+'...)',val));
+  el.value=val||'';
+}
+let WINV=[];
+async function loadWinVoices(){try{WINV=(await fetch('/api/winvoices').then(r=>r.json())).voices||[]}catch{}fillWinVoices()}
+function fillWinVoices(){
+  document.querySelectorAll('#pWin,#s_tts_windows_defaultVoice').forEach(el=>{
+    const cur=el.value;el.innerHTML=`<option value="">${el.id==='pWin'?'Use default voice':'System default'}</option>`+WINV.map(v=>`<option>${esc(v)}</option>`).join('');
+    setSel(el,cur,'Saved voice');
+  });
+}
+function wireRanges(){document.querySelectorAll('#settingsForm input[type=range]').forEach(r=>{const v=$(r.id+'_v');if(v){v.textContent=r.value;r.oninput=()=>v.textContent=r.value}})}
+async function fillDeviceSelects(ask){
+  if(!navigator.mediaDevices)return;
+  try{if(ask){const t=await navigator.mediaDevices.getUserMedia({audio:true});t.getTracks().forEach(x=>x.stop())}}catch(e){if(ask)toast('Microphone access: '+e.message)}
+  const devs=await navigator.mediaDevices.enumerateDevices();
+  document.querySelectorAll('[data-dev]').forEach(el=>{
+    const cur=el.dataset.cur||'',kind=el.dataset.dev==='in'?'audioinput':'audiooutput';
+    el.innerHTML='<option value="">System default</option>'+devs.filter(d=>d.kind===kind&&d.deviceId!=='default'&&d.deviceId!=='communications').map(d=>`<option value="${d.deviceId}">${esc(d.label||'Audio device')}</option>`).join('');
+    setSel(el,cur,'Saved device');
+  });
+}
+
+// listening: microphone and Discord, each with its own input device
+let muteUntil=0,discordPlaying=false;const LIS={};
+const EST=t=>2000+String(t||'').length*65;
+let aq=Promise.resolve(),aGen=0,appCur=null,appCtx=null;
+const appOut=()=>((CFG||{}).audio||{}).output||'obs',appVol=()=>Math.max(0,Math.min(1,(((CFG||{}).volume||{}).overlay??100)/100));
+function appChime(v){try{const c=appCtx=appCtx||new AudioContext(),t=c.currentTime;[660,880,1320].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),d=i*.09;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.3*v,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.55);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.6)})}catch{}}
+async function appSink(a){const d=((CFG||{}).audio||{}).deviceId;if(d&&a.setSinkId)try{await a.setSinkId(d)}catch{}}
+function appSpeak(m){
+  const g=aGen;aq=aq.then(()=>g!==aGen?0:new Promise(async res=>{
+    const v=((S&&S.personalities&&S.personalities[S.personality])||{}).voice||{};
+    if(m.audio){const a=new Audio(`data:${m.audio.startsWith('UklGR')?'audio/wav':'audio/mpeg'};base64,`+m.audio);a.volume=appVol();await appSink(a);appCur={stop:()=>{try{a.pause()}catch{}res()}};a.onended=a.onerror=res;a.play().catch(res)}
+    else if(m.browserTts&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(m.text);u.pitch=v.pitch||1;u.rate=v.rate||1;u.volume=appVol();appCur={stop:()=>{try{speechSynthesis.cancel()}catch{}res()}};u.onend=u.onerror=res;speechSynthesis.speak(u)}
+    else res();
+  })).catch(()=>{});
+}
+function appStopAll(){aGen++;try{appCur&&appCur.stop()}catch{}appCur=null;try{speechSynthesis.cancel()}catch{}}
+function connectWS(){
+  const sock=new WebSocket(`ws://${location.host}/ws`);
+  sock.onmessage=e=>{
+    const m=JSON.parse(e.data);
+    if(m.type==='speak'){muteUntil=Math.max(muteUntil,Date.now()+EST(m.text));if(m.route==='discord'&&m.audio)playToDiscord(m.audio);else if(m.appAudio)appSpeak(m)}
+    if(m.type==='popup'&&m.appSound){if(m.sound){const a=new Audio(m.sound);a.volume=Math.max(0,Math.min(1,(m.volume??80)/100))*appVol();appSink(a).then(()=>a.play().catch(()=>appChime(appVol())))}else appChime(Math.max(0,Math.min(1,(m.volume??80)/100))*appVol())}
+    if(m.type==='wheel'&&m.appSound)setTimeout(()=>appChime(appVol()),m.spin*1000);
+    if(m.type==='skip'){try{appCur&&appCur.stop()}catch{}}
+    if(m.type==='stop'||m.type==='clear')appStopAll();
+    if(m.type==='done'&&!discordPlaying)muteUntil=Math.min(muteUntil,Date.now()+700);
+  };
+  sock.onclose=()=>setTimeout(connectWS,2000);
+}
+async function playToDiscord(b64){
+  const a=new Audio(`data:${b64.startsWith('UklGR')?'audio/wav':'audio/mpeg'};base64,`+b64);
+  a.volume=((CFG.volume||{}).discord??100)/100;
+  const out=(CFG.listen.discord||{}).outputDeviceId;
+  if(out&&a.setSinkId)try{await a.setSinkId(out)}catch(e){toast('Could not use that output device')}
+  discordPlaying=true;muteUntil=Date.now()+120000;
+  a.onended=a.onerror=()=>{discordPlaying=false;muteUntil=Date.now()+800};
+  a.play().catch(()=>{discordPlaying=false;muteUntil=Date.now()});
+}
+function stopListener(s){
+  const L=LIS[s];if(!L)return;
+  clearInterval(L.timer);L.discard=true;try{L.rec&&L.rec.state==='recording'&&L.rec.stop()}catch{}
+  L.stream.getTracks().forEach(t=>t.stop());try{L.ctx.close()}catch{}delete LIS[s];
+}
+async function startListeners(){for(const s of ['mic','discord'])await startListener(s)}
+async function startListener(s){
+  stopListener(s);
+  const c=(CFG.listen||{})[s];if(!c||!c.enabled)return;
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:c.deviceId?{exact:c.deviceId}:undefined,echoCancellation:s==='mic',noiseSuppression:s==='mic',autoGainControl:false}})}
+  catch(e){toast((s==='mic'?'Microphone: ':'Discord audio: ')+e.message);return}
+  const ctx=new AudioContext(),an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(stream).connect(an);
+  const L={stream,ctx,rec:null,chunks:[],last:0,start:0,voiced:0,discard:false},buf=new Float32Array(an.fftSize);
+  const thr=0.04-(CFG.listen.sensitivity||5)*0.0035;
+  L.timer=setInterval(()=>{
+    an.getFloatTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
+    const now=Date.now(),muted=now<muteUntil,loud=Math.sqrt(sum/buf.length)>thr&&!muted;
+    if(loud){L.last=now;L.voiced+=60;if(!L.rec)beginRec(L,s,now)}
+    if(L.rec&&L.rec.state==='recording'){
+      if(muted)L.discard=true;
+      if(muted||now-L.last>1000||now-L.start>15000)L.rec.stop();
+    }
+  },60);
+  LIS[s]=L;toast(s==='mic'?'Listening to your microphone':'Listening to Discord audio');
+}
+function beginRec(L,s,now){
+  L.chunks=[];L.voiced=0;L.discard=false;L.start=now;
+  const rec=new MediaRecorder(L.stream,{mimeType:'audio/webm;codecs=opus'});
+  rec.ondataavailable=e=>e.data.size&&L.chunks.push(e.data);
+  rec.onstop=async()=>{
+    L.rec=null;if(L.discard||L.voiced<400)return;
+    try{await fetch('/api/heard?source='+s,{method:'POST',headers:{'content-type':'audio/webm'},body:new Blob(L.chunks,{type:'audio/webm'})})}catch{}
+  };
+  rec.start();L.rec=rec;
+}
+
+// voice testing
+const PNAME={openai:'OpenAI',windows:'Windows voice',elevenlabs:'ElevenLabs',google:'Google Cloud',none:'Off'};
+function applyVoiceFields(){
+  if(!S)return;
+  document.querySelectorAll('[data-v]').forEach(el=>el.style.display=el.dataset.v.split(' ').includes(S.ttsProvider)?'':'none');
+  $('vHint').textContent=S.ttsProvider==='none'?'Voice is off. Turn it on under Settings to hear this personality.':`Showing options for: ${PNAME[S.ttsProvider]||((CAT&&CAT.tts.find(p=>p.id===S.ttsProvider))||{}).name||S.ttsProvider}. Change the provider under Settings.`;
+  $('playV').style.display=S.ttsProvider==='none'?'none':'';
+  pvgRefresh(false);
+}
+async function testVoice(voice,btn){
+  const text=($('vText').value||'Hey chat, this is how I sound!');
+  const old=btn.textContent;btn.textContent='Playing...';btn.disabled=true;
+  try{
+    const j=await post('/api/voice/test',{text,voice});
+    if(j.error)toast(j.error.slice(0,160));
+    else if(j.audio){const a=new Audio(`data:${j.audio.startsWith('UklGR')?'audio/wav':'audio/mpeg'};base64,`+j.audio);a.volume=((CFG.volume||{}).overlay??100)/100;a.play()}
+    else if(j.provider==='windows'){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.pitch=voice.pitch||1;u.rate=voice.rate||1;u.volume=((CFG.volume||{}).overlay??100)/100;speechSynthesis.speak(u)}
+    else toast('Voice is turned off in Settings');
+  }finally{btn.textContent=old;btn.disabled=false}
+}
+$('playV').onclick=()=>testVoice({pitch:+$('pPitch').value,rate:+$('pRate').value,googleVoice:$('pGoogle').value.trim(),googlePitch:+$('pGPitch').value||0,elevenlabsVoiceId:$('pEleven').value,openaiVoice:$('pOpenai').value,winVoice:$('pWin').value,voices:(draft.voice||{}).voices},$('playV'));
+
+// first-run setup guide
+let W={},step=0;
+const STEPN=['Twitch','AI','Voice','Personality'];
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const linkOf=p=>p&&p.keyUrl?`<a class="keylink" href="${p.keyUrl}" target="_blank">${p.linkText}</a>`:'';
+function aiDefaults(id){
+  const prov=CAT.ai.find(p=>p.id===id),st=(CFG.ai.providers||{})[id]||{};
+  const sm=splitModel(prov,st.model||(prov.models[0]||{}).id||'');
+  W.aiModel=sm.sel;W.aiModelC=sm.custom;W.aiKey='';W.aiBase=st.baseUrl||'';
+}
+function openWizard(){
+  const t=CFG.twitch;
+  W={src:CFG.chatSource,channel:t.channel==='your_channel_name'?'':t.channel,username:t.username||'',token:'',post:false,
+     sbHost:CFG.streamerbot.host,sbPort:CFG.streamerbot.port,ai:CFG.ai.provider,tts:CFG.tts.provider,
+     elKey:'',elVoice:CFG.tts.elevenlabs.defaultVoiceId,gKey:'',oaKey:'',txKey:'',txRegion:'',txBase:'',persona:S.personality};
+  aiDefaults(W.ai);step=0;$('wiz').classList.add('on');drawWiz();
+}
+const selOpts=(list,v)=>list.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('');
+function wizTtsx(tp){
+  if(!tp||!tp.kind)return '';
+  const saved=((CFG.tts.providers||{})[tp.id]||{});
+  return (tp.needsKey!==false&&tp.id!=='customtts'?`<label for="w_txKey">API key</label><input id="w_txKey" type="password" data-k="txKey" value="${esc(W.txKey)}" placeholder="${saved.apiKey?'Already saved. Leave empty to keep it.':'Paste your key'}">`:'')+
+    (tp.hasRegion?`<label for="w_txRegion">Region (for example eastus)</label><input id="w_txRegion" data-k="txRegion" value="${esc(W.txRegion||saved.region||'')}">`:'')+
+    (tp.custom||tp.showBase?`<label for="w_txBase">Base URL</label><input id="w_txBase" data-k="txBase" value="${esc(W.txBase||saved.baseUrl||tp.baseUrl||'')}">`:'')+
+    `<p class="hint">${tp.custom?'Set the model and voice on the Settings tab afterwards.':'You can pick the voice on the Settings tab, or give each personality its own.'}</p>`;
+}
+const WS=[
+()=>`<h2>Connect to Twitch</h2>
+  <label for="w_src">Where should chat come from?</label>
+  <select id="w_src" data-k="src" data-redraw>${selOpts([['twitch','Twitch directly (easiest)'],['streamerbot','Streamer.bot']],W.src)}</select>`+
+  (W.src==='twitch'?`
+  <label for="w_channel">Your Twitch channel name</label><input id="w_channel" data-k="channel" value="${esc(W.channel)}" placeholder="for example: mychannel">
+  <p class="hint">That is all you need for it to read chat. No login required.</p>
+  <h2>Let it reply in chat too? (optional)</h2>
+  <p class="hint">To type replies in Twitch chat it needs a chat token from the account it should post as (yours, or a separate bot account).</p>
+  <ol class="hint"><li>Click <b>Get a token</b>. It opens twitchtokengenerator.com, a free third-party tool.</li><li>Choose <b>Bot Chat Token</b>, log in to Twitch and authorise.</li><li>Copy the <b>Access Token</b> and paste it below.</li></ol>
+  <div class="row" style="margin-top:8px"><a class="btn alt" href="https://twitchtokengenerator.com" target="_blank">Get a token</a></div>
+  <label for="w_token">Access token</label><input id="w_token" type="password" data-k="token" value="${esc(W.token)}">
+  <div class="row" style="margin-top:8px"><button class="btn alt" id="w_chk">Check token</button><span id="tokRes"></span></div>`
+  :`<label for="w_sbHost">Streamer.bot address</label><input id="w_sbHost" data-k="sbHost" value="${esc(W.sbHost)}">
+  <label for="w_sbPort">Port</label><input id="w_sbPort" type="number" data-k="sbPort" value="${esc(W.sbPort)}">
+  <p class="hint">In Streamer.bot open <b>Servers/Clients</b>, then <b>WebSocket Server</b>, and press <b>Start Server</b>. Make sure Twitch is connected in Streamer.bot.</p>`),
+()=>{
+  const prov=CAT.ai.find(p=>p.id===W.ai);
+  const saved=((CFG.ai.providers||{})[W.ai]||{}).apiKey;
+  return `<h2>Pick your AI</h2>
+  <label for="w_ai">Provider ${linkOf(prov)}</label>
+  <select id="w_ai" data-k="ai" data-redraw data-tiered>${provOpts(CAT.ai,W.ai)}</select><p class="hint">${prov.note||''}</p>`+
+  (prov.needsKey===false?'':`<label for="w_aiKey">API key</label><input id="w_aiKey" type="password" data-k="aiKey" value="${esc(W.aiKey)}" placeholder="${saved?'Already saved. Leave empty to keep it.':'Paste your key'}">`)+
+  (prov.id==='custom'?`<label for="w_aiBase">Base URL</label><input id="w_aiBase" data-k="aiBase" value="${esc(W.aiBase)}" placeholder="https://example.com/v1">`:'')+
+  (prov.models.length?`<label for="w_aiModel">Model</label><select id="w_aiModel" data-k="aiModel" data-redraw data-tiered>${modelOpts(prov,W.aiModel)}</select>`:'<label for="w_aiModelC">Model</label>')+
+  `<input id="w_aiModelC" data-k="aiModelC" value="${esc(W.aiModelC)}" placeholder="Type the model name" style="margin-top:6px;display:${W.aiModel==='__custom'||!prov.models.length?'':'none'}">
+  <p class="hint">Price tags are rough: (FREE), ($) cheap, ($$) mid-range, ($$$) expensive.</p>`;
+},
+()=>{
+  const tp=CAT.tts.find(p=>p.id===W.tts)||CAT.tts[0];
+  return `<h2>Choose a voice</h2>
+  <label for="w_tts">Voice provider ${linkOf(tp)}</label>
+  <select id="w_tts" data-k="tts" data-redraw data-tiered>${provOpts(CAT.tts,W.tts)}</select><p class="hint">${tp.note||''}</p>`+
+  (W.tts==='elevenlabs'?`<label for="w_elKey">ElevenLabs API key</label><input id="w_elKey" type="password" data-k="elKey" value="${esc(W.elKey)}" placeholder="${CFG.tts.elevenlabs.apiKey?'Already saved. Leave empty to keep it.':'Paste your key'}">
+  <div class="row" style="margin-top:8px"><button class="btn alt" id="w_load">Load my voices</button></div>
+  <label for="w_voice">Default voice</label><select id="w_voice" data-k="elVoice"></select>
+  <p class="hint">Each personality can use its own voice later. This is the fallback.</p>`:
+  W.tts==='google'?`<label for="w_gKey">Google Cloud Text-to-Speech API key</label><input id="w_gKey" type="password" data-k="gKey" value="${esc(W.gKey)}" placeholder="${CFG.tts.google.apiKey?'Already saved. Leave empty to keep it.':'Paste your key'}">`:
+  W.tts==='openai'?`<label for="w_oaKey">OpenAI API key (optional)</label><input id="w_oaKey" type="password" data-k="oaKey" value="${esc(W.oaKey)}" placeholder="Leave empty to reuse your OpenAI AI key"><p class="hint">You pick the OpenAI voice per personality later.</p>`:wizTtsx(tp));
+},
+()=>`<h2>Pick a starting personality</h2><div class="list">`+Object.entries(S.personalities).map(([id,p])=>
+  `<button class="p${id===W.persona?' active':''}" style="--pc:${p.color}" data-pid="${id}"><span class="dot" style="background:${p.color}"></span><span>${p.name}</span></button>`).join('')+
+  `</div><p class="hint">You can create your own on the Personalities tab after setup.</p>`
+];
+function drawWiz(){
+  $('wizSteps').innerHTML=STEPN.map((n,i)=>`<span class="stp${i===step?' on':''}">${n}</span>`).join('');
+  $('wizBody').innerHTML=WS[step]();
+  $('wBack').style.visibility=step?'visible':'hidden';
+  $('wNext').textContent=step===WS.length-1?'Finish':'Next';
+  $('wizBody').querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{
+    W[el.dataset.k]=el.value;
+    if(el.hasAttribute('data-redraw')){if(el.dataset.k==='ai')aiDefaults(W.ai);drawWiz()}
+  }));
+  $('wizBody').querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{W.persona=b.dataset.pid;drawWiz()});
+  enhanceAll($('wizBody'));
+  if($('w_chk'))$('w_chk').onclick=async()=>{
+    const j=await post('/api/twitch/validate',{token:W.token});
+    if(j.ok){W.username=j.login;W.post=j.scopes.includes('chat:edit');
+      $('tokRes').textContent=W.post?`Connected as ${j.login}. Replies in chat are on.`:`Valid for ${j.login}, but it cannot post (missing chat:edit).`}
+    else{W.post=false;$('tokRes').textContent='That token did not work: '+j.error}
+  };
+  if($('w_load'))$('w_load').onclick=async()=>{if(await loadVoices(W.elKey,$('w_load')))W.elVoice=$('w_voice').value};
+  if($('w_voice')){fillVoiceSelects();setVoiceSel($('w_voice'),W.elVoice);W.elVoice=$('w_voice').value}
+}
+async function finishWiz(skip){
+  if(skip){CFG=await post('/api/config',{setupDone:true})}
+  else{
+    const prov=CAT.ai.find(p=>p.id===W.ai);
+    const model=(W.aiModel==='__custom'||!prov.models.length)?(W.aiModelC||'').trim():W.aiModel;
+    const pc={};if(model)pc.model=model;if(W.aiKey)pc.apiKey=W.aiKey.trim();if(W.ai==='custom'&&W.aiBase)pc.baseUrl=W.aiBase.trim();
+    const out={setupDone:true,chatSource:W.src,twitch:{channel:W.channel.trim().replace(/^#/,'')},streamerbot:{host:W.sbHost,port:+W.sbPort},ai:{provider:W.ai,providers:{[W.ai]:pc}},tts:{provider:W.tts}};
+    if(W.token){out.twitch.oauth=W.token.replace(/^oauth:/i,'');out.twitch.username=W.username;out.twitch.postReplies=W.post}
+    if(W.elKey)setP(out,'tts.elevenlabs.apiKey',W.elKey);
+    if(W.elVoice)setP(out,'tts.elevenlabs.defaultVoiceId',W.elVoice);
+    if(W.gKey)setP(out,'tts.google.apiKey',W.gKey);
+    if(W.oaKey)setP(out,'tts.openai.apiKey',W.oaKey);
+    const tpx=CAT.tts.find(p=>p.id===W.tts);
+    if(tpx&&tpx.kind){const px={};if(W.txKey)px.apiKey=W.txKey.trim();if(tpx.hasRegion&&W.txRegion)px.region=W.txRegion.trim();if((tpx.custom||tpx.showBase)&&W.txBase)px.baseUrl=W.txBase.trim();out.tts.providers={[W.tts]:px}}
+    CFG=await post('/api/config',out);
+    S=await post('/api/personality',{id:W.persona});
+  }
+  $('wiz').classList.remove('on');renderSettings();loadEditor(S.personality);
+  show(skip?'personalities':'console');toast(skip?'Setup skipped':'All set. Send a test message!');
+}
+$('wNext').onclick=()=>{if(step<WS.length-1){step++;drawWiz()}else finishWiz(false)};
+$('wBack').onclick=()=>{if(step){step--;drawWiz()}};
+$('wSkip').onclick=()=>finishWiz(true);
+$('setupBtn').onclick=openWizard;
+
+// test + status
+$('send').onclick=async()=>{await post('/api/test',{text:$('msg').value});toast('Sent')};
+$('copy').onclick=()=>{$('url').select();navigator.clipboard.writeText($('url').value);toast('Copied')};
+async function poll(){
+  try{
+    const s=await fetch('/api/state').then(r=>r.json());const first=!S;S=s;
+    $('status').textContent=s.chatStatus;$('connLed').className='led '+(/^Connected/.test(s.chatStatus)?'ok':/Connecting/.test(s.chatStatus)?'warn':'bad');
+    $('url').value=`http://localhost:${s.port}/overlay.html`;
+    $('log').textContent=s.log.length?s.log.slice().reverse().join('\n'):'Nothing yet.';
+    window.onState&&onState(s);
+    document.documentElement.style.setProperty('--c',s.personalities[s.personality].color);
+    if(first){CFG=await fetch('/api/config').then(r=>r.json());CAT=await fetch('/api/catalog').then(r=>r.json());$('pVoiceGW').dataset.v=CAT.tts.filter(p=>p.kind&&(p.voices.length||p.customVoice||p.custom)).map(p=>p.id).join(' ');renderSettings();loadWinVoices();connectWS();startListeners();loadEditor(s.personality);if(CFG.tts.elevenlabs.apiKey)loadVoices('');show('console');if(!CFG.setupDone)openWizard()}else renderList();
+  }catch(e){console.error('poll',e&&e.stack||e)}
+}
+poll();setInterval(poll,2500);
+</script>
+<script src="/extras.js"></script></body></html>

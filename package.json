@@ -1,0 +1,51 @@
+{
+  "name": "chat-buddy",
+  "version": "1.4.0",
+  "description": "Chat Buddy",
+  "author": "thecookiemonsta",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --dir && node patch-exe.js && electron-builder --win portable --prepackaged dist/win-unpacked"
+  },
+  "dependencies": {
+    "edge-tts-universal": "^1.4.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "com.chatbuddy.app",
+    "productName": "Chat Buddy",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "server.js",
+      "catalog.json",
+      "config.json",
+      "personalities.json",
+      "icon.png",
+      "public/**",
+      "icon256.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "signAndEditExecutable": false,
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "ChatBuddy-portable.exe"
+    },
+    "copyright": "Chat Buddy"
+  },
+  "license": "MIT",
+  "homepage": "https://www.twitch.tv/thecookiemonsta"
+}
