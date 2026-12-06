@@ -2,7 +2,7 @@ name: Build Windows exe
 
 on:
   push:
-    tags: ['v*']
+    tags: ['published']
   workflow_dispatch:
 
 permissions:
