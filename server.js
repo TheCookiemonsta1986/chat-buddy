@@ -515,9 +515,9 @@ async function respond(user, text, opts = {}) {
   const overlayAudio = (route !== 'discord' || cfg.listen.discord.alsoOverlay !== false) && aout !== 'app';
   const label = opts.label !== undefined ? opts.label : `${user} asked: ${text}`;
   const m = moodOf(out); const mood = m === 'neutral' ? (opts.mood || 'neutral') : m;
-  const payload = { type: 'speak', id: ++seq, user, question: text, label, text: out, audio, browserTts: !audio && lastTtsProvider === 'windows', route, overlayAudio, appAudio: route !== 'discord' && aout !== 'obs', mood };
+  const payload = { type: 'speak', id: ++seq, user, question: text, label, text: out, audio, browserTts: !audio && lastTtsProvider === 'windows', route, overlayAudio, appAudio: route !== 'discord' && aout !== 'obs', mood, personality: cfg.personality };
   track(payload); broadcast(payload);
-  const rec = { id: payload.id, ts: Date.now(), who: opts.viewer || user, kind: opts.kind || (route !== 'chat' ? route : 'chat'), asked: opts.fixed ? '' : String(text).slice(0, 400), label, reply: out, personality: p.name, mood, audio: '' };
+  const rec = { id: payload.id, ts: Date.now(), who: opts.viewer || user, kind: opts.kind || (route !== 'chat' ? route : 'chat'), asked: opts.fixed ? '' : String(text).slice(0, 400), label, reply: out, personality: p.name, pid: cfg.personality, mood, audio: '' };
   if (audio && ((cfg.audio || {}).save || {}).enabled) rec.audio = saveAudioFile(audio, rec.who);
   addHistory(rec);
   if (route === 'chat' && (cfg.twitch.postReplies || opts.post)) chatSay(pre ? out.slice(pre.length).trim() : out);
@@ -1342,6 +1342,7 @@ function restoreFiles(files) {
     const f = path.join(DATA, m[1], m[2]); if (!fs.existsSync(f)) fs.writeFileSync(f, Buffer.from(d[1], 'base64'));
   }
 }
+const DEFAULT_UPDATE = 'https://github.com/TheCookiemonsta1986/chat-buddy';
 const semverGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; };
 
 async function extraRoutes(req, res, url) {
@@ -1369,7 +1370,7 @@ async function extraRoutes(req, res, url) {
     if (r.audio && fs.existsSync(r.audio)) audio = fs.readFileSync(r.audio).toString('base64');
     else { try { const p = Object.values(personalities).find(x => x.name === r.personality) || current(); audio = await tts(r.reply, p); } catch (e) { log('Voice error: ' + e.message); } }
     const aout = (cfg.audio || {}).output || 'obs';
-    const p = { type: 'speak', id: ++seq, user: r.who, question: r.asked, label: '(replay) ' + (r.label || r.who), text: r.reply, audio, browserTts: !audio && lastTtsProvider === 'windows', route: 'chat', overlayAudio: aout !== 'app', appAudio: aout !== 'obs', mood: r.mood || 'neutral' };
+    const p = { type: 'speak', id: ++seq, user: r.who, question: r.asked, label: '(replay) ' + (r.label || r.who), text: r.reply, audio, browserTts: !audio && lastTtsProvider === 'windows', route: 'chat', overlayAudio: aout !== 'app', appAudio: aout !== 'obs', mood: r.mood || 'neutral', personality: r.pid && personalities[r.pid] ? r.pid : cfg.personality };
     track(p); broadcast(p); return done({ ok: true, fromFile: !!(r.audio && fs.existsSync(r.audio)) });
   }
   if (isPost && url === '/api/history/show') {
@@ -1486,11 +1487,16 @@ async function extraRoutes(req, res, url) {
   if (isPost && url === '/api/obs/reconnect') { obsGen++; if (obsWs) { try { obsWs.removeAllListeners('close'); obsWs.close(); } catch {} } connectObs(obsGen); return done({ ok: true }); }
   if (isPost && url === '/api/tokens/check') { await checkAllTokens(); return done({ tokens: tokenInfo }); }
   if (isPost && url === '/api/update/check') {
-    const u = (cfg.app || {}).updateUrl;
-    if (!u) return done({ error: 'No update address is set. Add one under System, Updates.' });
+    let u = String((cfg.app || {}).updateUrl || '').trim() || DEFAULT_UPDATE;
+    const gh = u.match(/^https?:\/\/github\.com\/([^\/\s]+)\/([^\/\s#?]+)/i);
+    if (gh) u = `https://api.github.com/repos/${gh[1]}/${gh[2].replace(/\.git$/, '')}/releases/latest`;
     try {
-      const r = await fetch(u), j = await r.json();
-      return done({ current: APPVER, latest: j.version, newer: !!j.version && semverGt(j.version, APPVER), url: j.url || '', notes: j.notes || '' });
+      const r = await fetch(u, { headers: { 'User-Agent': 'ChatBuddy', Accept: 'application/vnd.github+json' } });
+      if (r.status === 404 && /api\.github\.com/.test(u)) return done({ error: 'No release found on GitHub yet. Publish a release on the repository first.' });
+      if (!r.ok) return done({ error: 'Could not check: the server answered ' + r.status });
+      const j = await r.json(), latest = String(j.version || j.tag_name || '').replace(/^v/i, '');
+      const exe = (j.assets || []).find(a => /\.exe$/i.test(a.name || ''));
+      return done({ current: APPVER, latest, newer: !!latest && semverGt(latest, APPVER), url: exe ? exe.browser_download_url : (j.url || j.html_url || ''), page: j.html_url || '', notes: String(j.notes || j.body || '').slice(0, 600) });
     } catch (e) { return done({ error: 'Could not check: ' + e.message }); }
   }
   return false;

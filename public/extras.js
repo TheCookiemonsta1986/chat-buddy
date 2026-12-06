@@ -24,6 +24,7 @@ function pageOpen(id){
   if(id==='history')renderHistory();
   if(id==='library')renderLibrary();
   if(id==='system')renderSystem();
+  if(id==='about')renderAbout();
   if(id==='personalities')exprUI();
 }
 const hotkeyLabel=k=>String(k||'').replace('CommandOrControl','Ctrl');
@@ -251,7 +252,7 @@ async function renderSystem(){
     ${R('Restore from a backup',`<input type="file" id="rsFile" accept=".json,application/json"><p class="hint" id="rsSt"></p>`,'This replaces your current settings and personalities.')}</div>
   <div class="sheet"><h2>Updates</h2>
     ${R('This version',`<b id="verNow">${esc((S&&S.version)||'')}</b>`)}
-    ${R('<label for="up_url">Update address</label>',`<input id="up_url" value="${esc(a.updateUrl||'')}" placeholder="https://example.com/chat-buddy/version.json"><div class="row"><button class="btn alt sm" id="upCheck" type="button">Check for updates</button></div><p class="hint" id="upSt"></p>`,'A web address that returns {"version":"1.2.0","url":"download link","notes":"what changed"}. Leave empty if you do not host one.')}</div>`;
+    ${R('<label for="up_url">Update address</label>',`<input id="up_url" value="${esc(a.updateUrl||'')}" placeholder="https://github.com/TheCookiemonsta1986/chat-buddy"><div class="row"><button class="btn alt sm" id="upCheck" type="button">Check for updates</button></div><p class="hint" id="upSt"></p>`,'Leave empty to check the official Chat Buddy page on GitHub (github.com/TheCookiemonsta1986/chat-buddy). You can also paste any GitHub repository address, or a web address that returns {"version":"1.2.0","url":"download link","notes":"what changed"}.')}</div>`;
   $('sysForm').dataset.done='1';
   $('apSave').onclick=()=>saveCfg({app:{closeToTray:$('ap_tray').checked,startWithWindows:$('ap_login').checked,startMinimized:$('ap_min').checked,updateUrl:$('up_url').value.trim()}},'Saved');
   $('obSave').onclick=async()=>{await saveCfg({obs:{enabled:$('ob_on').checked,host:$('ob_host').value.trim()||'127.0.0.1',port:+$('ob_port').value||4455,password:$('ob_pw').value}},'Saved');setTimeout(obsPaint,1200)};
@@ -263,7 +264,7 @@ async function renderSystem(){
   };
   $('upCheck').onclick=async()=>{
     await saveCfg({app:{updateUrl:$('up_url').value.trim()}});const j=await post('/api/update/check');
-    $('upSt').innerHTML=j.error?esc(j.error):j.newer?`Version ${esc(j.latest)} is available.${j.url?` <a href="${esc(j.url)}" target="_blank">Download it</a>`:''}${j.notes?'<br>'+esc(j.notes):''}`:`You are up to date (${esc(j.current)}).`;
+    $('upSt').innerHTML=j.error?esc(j.error):j.newer?`Version ${esc(j.latest)} is available.${j.url?` <a href="${esc(j.url)}" target="_blank">Download it</a>`:''}${j.page?` &middot; <a href="${esc(j.page)}" target="_blank">See what changed</a>`:''}${j.notes?'<br>'+esc(j.notes):''}`:`You are up to date (${esc(j.current)}).`;
   };
   obsPaint();
 }
@@ -525,4 +526,25 @@ function askConfirm(title,text,yes){
     d.querySelector('[data-n]').onclick=()=>done(false);d.querySelector('[data-y]').onclick=()=>done(true);d.onclick=e=>{if(e.target===d)done(false)};
     d.querySelector('[data-n]').focus();
   });
+}
+
+// ---- About page ----
+const ABOUT={github:'https://github.com/TheCookiemonsta1986/chat-buddy',twitch:'https://www.twitch.tv/thecookiemonsta',tip:'https://streamelements.com/thecookiemonsta/tip'};
+function renderAbout(){
+  $('aboutForm').innerHTML=`
+  <div class="sheet aboutbox"><h2>Chat Buddy</h2>
+    <p class="aboutver">Version <b>${esc((S&&S.version)||'')}</b></p>
+    <p class="aboutfree"><b>This software is free.</b> I made Chat Buddy for streamers to use, and it will stay free. If you enjoy it and want to say thanks, a tip is always appreciated, but never expected.</p>
+    <div class="row aboutlinks">
+      <a class="btn" href="${ABOUT.tip}" target="_blank" rel="noopener">Leave a tip</a>
+      <a class="btn alt" href="${ABOUT.twitch}" target="_blank" rel="noopener">Watch on Twitch</a>
+      <a class="btn alt" href="${ABOUT.github}" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+    <p class="hint">Made by <b>thecookiemonsta</b> &middot; <a href="${ABOUT.twitch}" target="_blank" rel="noopener">twitch.tv/thecookiemonsta</a></p>
+    <div class="row"><button class="btn alt sm" id="abCheck" type="button">Check for updates</button></div><p class="hint" id="abSt"></p>
+  </div>`;
+  $('abCheck').onclick=async()=>{
+    $('abSt').textContent='Checking...';const j=await post('/api/update/check');
+    $('abSt').innerHTML=j.error?esc(j.error):j.newer?`Version ${esc(j.latest)} is available.${j.url?` <a href="${esc(j.url)}" target="_blank" rel="noopener">Download it</a>`:''}${j.page?` &middot; <a href="${esc(j.page)}" target="_blank" rel="noopener">See what changed</a>`:''}`:`You are up to date (${esc(j.current)}).`;
+  };
 }

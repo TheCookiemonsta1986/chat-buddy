@@ -148,6 +148,7 @@
     <div class="sheet" id="popupCfg"></div>
   </section>
 
+  <section id="t-about"><div id="aboutForm"></div></section>
   <section id="t-history"><div id="histForm"></div></section>
   <section id="t-wheel"><div id="wheelForm"></div></section>
   <section id="t-library"><div id="libForm"></div></section>
@@ -200,12 +201,13 @@ const IC={
  rewards:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
  safety:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
  settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+ about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
  system:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
 const NAV=[
  ['Live',[['console','Console','Is everything working? See what it is saying and stop it if you need to.'],['history','History','Everything your co-host has said, with saved audio you can play again.']]],
  ['Build',[['personalities','Personalities','Who your co-host is: how it talks, sounds and looks.'],['layout','Overlay layout','Place the avatar, speech bubble and redemption pop-up on your stream.'],['wheel','Wheel','Spin a wheel of results you choose. Your co-host reacts to what it lands on.'],['library','Commands and memory','Custom commands, what it remembers about viewers, and what it knows about your stream.']]],
  ['Connect',[['rewards','Rewards and events','Who can talk to it, channel point rewards, and what it reacts to.'],['safety','Safety and limits','Keep replies clean, set a panic button and cap what it can spend.'],['settings','Settings','Chat, AI, voice and listening.']]],
- ['System',[['system','System','App behaviour, the OBS link, backups and updates.']]]];
+ ['System',[['system','System','App behaviour, the OBS link, backups and updates.'],['about','About','Version, links and support for Chat Buddy.']]]];
 const PAGE={};
 for(const [grp,items] of NAV){
   const g=document.createElement('div');g.className='navgroup';g.textContent=grp;$('tabs').appendChild(g);

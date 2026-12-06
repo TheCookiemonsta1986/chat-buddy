@@ -93,8 +93,10 @@ function applyLayout(p){
   const P=st.popup||{};s.setProperty('--pbg',P.bg||'#fff');s.setProperty('--ptx',P.textColor||'#1b1b24');s.setProperty('--pac',P.accent||p.color);
   document.body.classList.toggle('idle-motion',(st.overlay||{}).idleMotion!==false);
 }
+let showP=null;
+const pid=()=>(showP&&st.personalities[showP])?showP:st.personality;
 function renderAvatar(talking,force){
-  const p=st.personalities[st.personality],a=p.avatar||{},av=$('avatar');
+  const p=st.personalities[pid()],a=p.avatar||{},av=$('avatar');
   document.documentElement.style.setProperty('--c',p.color);applyLayout(p);
   const s=JSON.stringify([a,p.color,talking,moodNow]);if(!force&&s===sig)return;sig=s;
   const img=talking&&a.talking?a.talking:a.idle;
@@ -114,7 +116,7 @@ function setMood(m){
   moodNow=m||'neutral';const av=$('avatar');
   av.className=av.className.replace(/\bm-\w+/g,'').trim();
   if(moodNow!=='neutral')av.classList.add('m-'+moodNow);
-  const p=st.personalities[st.personality];
+  const p=st.personalities[pid()];
   if(!(p.avatar&&p.avatar.idle))renderAvatar(av.classList.contains('talking'),true);else applyMoodLayers();
 }
 // blinking
@@ -145,7 +147,7 @@ function lipSync(an){
 }
 function setTalking(on){
   $('avatar').classList.toggle('talking',on);
-  const p=st.personalities[st.personality],a=p.avatar||{};
+  const p=st.personalities[pid()],a=p.avatar||{};
   if(a.talking)renderAvatar(on);
   if(!on)stopMouth();
 }
@@ -163,12 +165,13 @@ function syncVisibility(){
 }
 async function playSpeak(item){
   showWrap();
+  showP=item.personality&&st.personalities[item.personality]?item.personality:null;applyLayout(st.personalities[pid()]);renderAvatar(false,true);
   $('who').textContent=item.label!==undefined?item.label:(item.user?`${item.user} asked: ${item.question}`:'');
   $('msg').textContent=item.text;$('bubble').classList.add('show');
   setMood(item.mood);setTalking(true);send({type:'start',id:item.id});
   await new Promise(done=>{
     let fin=false;const finish=()=>{if(fin)return;fin=true;done()};
-    const v=st.personalities[st.personality].voice||{};
+    const v=st.personalities[pid()].voice||{};
     cur={id:item.id,stop:()=>{try{cur.audio&&cur.audio.pause()}catch{}try{speechSynthesis.cancel()}catch{}finish()}};
     if(item.overlayAudio===false){randomMouth();setTimeout(finish,1500+item.text.length*60)}
     else if(item.audio){
@@ -185,6 +188,7 @@ async function playSpeak(item){
   });
   cur=null;setTalking(false);setMood('neutral');
   send({type:'done',id:item.id});
+  if(showP){showP=null;applyLayout(st.personalities[pid()]);renderAvatar(false,true)}
   if(!hideOn()){await sleep(1500);if(!queue.length)$('bubble').classList.remove('show')}
 }
 // channel point pop-up with its own sound
@@ -198,7 +202,7 @@ async function playPopup(it){
   $('pIcon').textContent=P.icon||'';$('pIcon').style.display=P.icon?'':'none';
   $('pTitle').textContent=fill(it.text||P.text||'{user} redeemed {reward}');
   $('pMsg').textContent=P.showInput&&it.input?it.input:'';$('pMsg').style.display=P.showInput&&it.input?'':'none';
-  applyLayout(st.personalities[st.personality]);
+  applyLayout(st.personalities[pid()]);
   el.className='';void el.offsetWidth;el.className='show anim-'+(P.animation||'pop');
   const v=Math.max(0,Math.min(1,(it.volume??80)/100))*vol();
   if(it.obsSound===false){}else if(it.sound){try{popAudio=new Audio(it.sound);popAudio.volume=v;popAudio.play().catch(()=>chime(v))}catch{chime(v)}}else chime(v);

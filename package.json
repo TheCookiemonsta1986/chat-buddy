@@ -1,6 +1,6 @@
 {
   "name": "chat-buddy",
-  "version": "1.4.0",
+  "version": "1.4.2",
   "description": "Chat Buddy",
   "author": "thecookiemonsta",
   "main": "main.js",
@@ -47,5 +47,9 @@
     "copyright": "Chat Buddy"
   },
   "license": "MIT",
-  "homepage": "https://www.twitch.tv/thecookiemonsta"
+  "homepage": "https://www.twitch.tv/thecookiemonsta",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TheCookiemonsta1986/chat-buddy.git"
+  }
 }

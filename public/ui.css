@@ -272,3 +272,8 @@ html[data-theme=light] .dd-list{box-shadow:0 14px 30px #0003}
 .cfmbox h3{margin:0 0 6px;font-size:20px}.cfmbox p{margin:0 0 16px;color:var(--mute)}
 .mChats:hover{text-decoration:underline}
 .rsrow{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.rsrow:first-child{border-top:0}
+
+/* about */
+.aboutbox{max-width:620px}.aboutver{margin:2px 0 14px;color:var(--mute)}.aboutver b{color:var(--ink)}
+.aboutfree{font-size:15px;line-height:1.6;margin:0 0 16px}.aboutlinks{gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.aboutlinks a.btn{text-decoration:none;display:inline-flex;align-items:center}
