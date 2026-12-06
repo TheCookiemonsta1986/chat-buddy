@@ -1,8 +1,8 @@
 name: Build Windows exe
 
 on:
-  push:
-    tags: ['published']
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
